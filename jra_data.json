@@ -1,10 +1,12 @@
 {
-  "updated_at": "2026-12-30T13:07:41.878276+00:00",
+  "updated_at": "2026-12-30T13:14:16.731383+00:00",
   "source": "JRA PDF OCR",
   "source_file": "2026-5nakayama8.pdf",
   "status": "horse_candidates_extracted",
   "page_count": 8,
-  "horse_count": 106,
+  "result_page_limit": 6,
+  "horse_count": 101,
+  "warning_count": 20,
   "races": [],
   "horses": [
     {
@@ -18,7 +20,8 @@
       "odds": 8.6,
       "popularity": 5,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |14   ソラニワラエバ|牡2栗 |j5e    三浦 皇成|石瀬 浩三氏|武井 人|様似漆本 康一| |478二 4|1:12.7         8.6 ⑤"
     },
     {
@@ -28,11 +31,12 @@
       "frame_number": 5,
       "horse_number": 9,
       "horse_name": "レイロウレングズ",
-      "time": "11:13.1",
+      "time": "1:13.1",
       "odds": 62.4,
       "popularity": 10,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "5|9    レイロウレングズ|牡2痢 ]56    森帳 初取|植村   仁氏|武市 康男|浦河 木戸口牧場| |458|二 8l1:13.1|ぢ       62.4 ⑩"
     },
     {
@@ -43,10 +47,11 @@
       "horse_number": 17,
       "horse_name": "エクセルスカイ",
       "time": "1:13.3",
-      "odds": null,
-      "popularity": null,
+      "odds": 12.0,
+      "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|17   エクセルスカイ|牡2鹿 |]56   菊沢 一樹|谷川 正純氏 |岩戸 孝樹| 鈴炒 真歌田中牧場| |510| 6|1:13.3| 1      12. 0 ⑥"
     },
     {
@@ -57,10 +62,11 @@
       "horse_number": 2,
       "horse_name": "アイファーティアラ",
       "time": "1:13.6",
-      "odds": null,
-      "popularity": null,
+      "odds": 331.9,
+      "popularity": 14,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "1| 2    アイファーティアラ|牝2府 |55    内田 博幸中島 稔氏|的場 均|日高森式き笠/| ]894に10|1:13.6| 1      331. 9 ⑭"
     },
     {
@@ -70,11 +76,12 @@
       "frame_number": 2,
       "horse_number": 14,
       "horse_name": "モリノヤマセミ",
-      "time": "11:14.1",
+      "time": "1:14.1",
       "odds": 3.2,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "214   モリノヤマセミ|牝2栗 |ss” |C小林 美駒|森 和久氏|鈴木 伸尋|森 笹川大晃秒場 |460ー 4|I1:14.1| 2     3.2 ①"
     },
     {
@@ -85,10 +92,13 @@
       "horse_number": 18,
       "horse_name": "フルールブランシュ",
       "time": "21:14.5",
-      "odds": null,
-      "popularity": null,
+      "odds": 35.1,
+      "popularity": 8,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "418   フルールブランシュ|牝2芦 |55   原   優介[大将レーシング |伊藤 伸一| 日高 出口牧場   414|一 21:14.5| 2ダダ    35. 1 ⑧"
     },
     {
@@ -99,10 +109,11 @@
       "horse_number": 16,
       "horse_name": "アヘッドオプオール",
       "time": "1:14.8",
-      "odds": null,
-      "popularity": null,
+      "odds": 381.1,
+      "popularity": 15,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "8 |16   アヘッドオプオール|牡2鹿 56    木幅 巧也|永見 鞭昭氏|殴川 正達|浦河 ライラレスト | 452- 10|1:14.8| ユダ    381. 1 ⑮"
     },
     {
@@ -117,6 +128,9 @@
       "popularity": 7,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "3|6    ルナディアナ|牝2間務ss” |の今村 聖奈|フィールドレーシング|小手川 準|親補 間人緒用484は 21:15.1| 2      17.9 ⑦②"
     },
     {
@@ -130,7 +144,8 @@
       "odds": 3.4,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "112   ガンサルート|牡2 黒護j56   T マーカンド|個シルクレーシング|斎藤 貴行| 安平 /-ザッファーム| 1490|- 6|1:55.0        3.4 ①"
     },
     {
@@ -145,6 +160,9 @@
       "popularity": 10,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "2|4| サスケソルトバーン|牡2黒骨56 | 柴田 大知|佐藤 大介氏|和田 礁|清河 人六| 480+ 21:56.3| 5     44.6 ⑩"
     },
     {
@@ -158,7 +176,8 @@
       "odds": 5.6,
       "popularity": 3,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "417   ジェイエルバージ|牡2栗 ]56   荻野   極|橋元 幸人氏 |伊坂 重信| 日高 ナルファーム| |500- 4|1:57.3|負      5.6 ③"
     },
     {
@@ -172,7 +191,8 @@
       "odds": 32.8,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|8   サイモントレノ|牡2鹿 ls ”|4佐藤 翔馬|澤田 昭紀氏|身平 雅士|& 千代田牧場| |488寺28|1:57.8| 負      32.8 ⑧"
     },
     {
@@ -183,10 +203,11 @@
       "horse_number": 13,
       "horse_name": "キョウエイシャトル",
       "time": "1:58.4",
-      "odds": null,
-      "popularity": null,
+      "odds": 55.4,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "213   キョウエイシャトル|牡2席 |56   原   優介|田中 晴夫氏]玲野 浩二|日高 門別牧場 | |49010|1:58.4| 2 刀    55.4 ⑪"
     },
     {
@@ -197,10 +218,11 @@
       "horse_number": 16,
       "horse_name": "プッシュザボタン",
       "time": "1:59.8",
-      "odds": null,
-      "popularity": null,
+      "odds": 305.5,
+      "popularity": 16,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "316   プッシュザボタン|牡2鹿 |s4” |へ石神 深道箇和田牧場 |和困正一郎|日高 新電財ご牧場 |456+ 6|1:59.8|刀     305.5 ⑯"
     },
     {
@@ -214,22 +236,9 @@
       "odds": 2.5,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "214   ジョワリヴレ牝2鹿 |55   C。 ルメールル のンク |千葉 直人| 維炒 岡田スタツド| |432- 4|1:09.9       2.5 ①"
-    },
-    {
-      "page": 2,
-      "region": "left",
-      "line_number": 10,
-      "frame_number": 7,
-      "horse_number": 11,
-      "horse_name": "シーラーステート",
-      "time": "01:10.2",
-      "odds": 3.0,
-      "popularity": 2,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "7|I14| シーラーステート 牡2鹿 |56   T. マーカンド|ゴドルフィン |室井 洒日高 多縮釘| 56は101:10.2| 1多    3.0 ②"
     },
     {
       "page": 2,
@@ -238,11 +247,12 @@
       "frame_number": 6,
       "horse_number": 11,
       "horse_name": "フェロックス",
-      "time": "11:10.5",
+      "time": "1:10.5",
       "odds": 12.8,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |11   フェロックス|牡2鹿 |56   三浦 皇成|内田 裕美氏|証賀 慎明|新先 ハクルイァ-A| |438寺 6I1:10.5| 2     12.8 ④"
     },
     {
@@ -256,7 +266,8 @@
       "odds": 7.5,
       "popularity": 3,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |12   メジェグレイス|牝2鹿 |55    横山 _和生 |軍ターフ・スポート| 嘉藤 貴行|新冠 村田牧場 | |422寺 0|1:10.9| 2       7.5 ③"
     },
     {
@@ -270,7 +281,8 @@
       "odds": 18.0,
       "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "8|15   キャリングユー|牝2鹿 |55    松岡 正海|個フジワラ・ファーム|三樹 祐帽|約刻 フジリラファ-A| |412革 0O1:11.0|      18.0 ⑥"
     },
     {
@@ -285,6 +297,9 @@
       "popularity": 8,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "213    ソーンブッシュ|牡2栗 j56    横山 琉人|ゴドルフィイン | 折科の先弧放656F 21:11.1|      24.5 ⑧"
     },
     {
@@ -294,11 +309,12 @@
       "frame_number": 1,
       "horse_number": 1,
       "horse_name": "カームラディアンス",
-      "time": "11:11.2",
-      "odds": null,
-      "popularity": null,
+      "time": "1:11.2",
+      "odds": 386.0,
+      "popularity": 15,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "1|1| カームラディアンス|牝2鹿 js5s \"|へ石神 深道吉田 晴哉氏|池上 昌和|安平 追分ファーA| |]422 0I1:11.2|刀    386. 0 ⑮"
     },
     {
@@ -308,11 +324,12 @@
       "frame_number": 4,
       "horse_number": 8,
       "horse_name": "サンヴァンガード",
-      "time": "11:11.3",
+      "time": "1:11.3",
       "odds": 33.5,
       "popularity": 9,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|8| サンヴァンガード|牡2旋 56 | 大野 拓弥|回藤ステーブル|新開 幸一|日高知式な視 | |45214I1:11.3| 多      33.5 ⑨"
     },
     {
@@ -322,26 +339,13 @@
       "frame_number": 4,
       "horse_number": 7,
       "horse_name": "ブランカバローズ",
-      "time": "11:11.4",
+      "time": "1:11.4",
       "odds": 24.1,
       "popularity": 7,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|7   ブランカバローズ|牡2 黒族I55 |旗長浜 鴻緒猪熊 広次氏 |加藤二津人|稚刻 服部 牧場| |464ー 2I1:11.4|娘     24.1 ⑦の"
-    },
-    {
-      "page": 2,
-      "region": "left",
-      "line_number": 21,
-      "frame_number": 7,
-      "horse_number": 11,
-      "horse_name": "エリーオブロンドン",
-      "time": "1:11.6",
-      "odds": null,
-      "popularity": null,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "7 113   エリーオブロンドン|牝2席 |55   津村 明秀|谷川 正純氏|武市 康男| 約泌 真歌田中導場| |472|上 4|1:11.6| 1 刀    51.0 ⑪"
     },
     {
       "page": 2,
@@ -351,10 +355,11 @@
       "horse_number": 9,
       "horse_name": "ファイナルチューブ",
       "time": "1:12.0",
-      "odds": null,
-      "popularity": null,
+      "odds": 64.2,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "5| 9   ファイナルチューブ |牡2鹿 |56   杉原 誠人|小田 吉男氏 |大和田 成|日高 天羽本治牧場 |458寺 8|1:12.0| 1 遇    64.2 ⑬"
     },
     {
@@ -365,10 +370,13 @@
       "horse_number": 15,
       "horse_name": "丸田",
       "time": "1:12.8",
-      "odds": null,
-      "popularity": null,
+      "odds": 299.1,
+      "popularity": 13,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "馬名を要確認"
+      ],
       "raw_line": "315   マ    ホ    ロ |牝2鹿 |55   丸田 恭介|人KIMURA |石栗 龍彦|新冠中村 弘昭| |466寺 2|1:12.8| 5    299.1 ⑬"
     },
     {
@@ -382,7 +390,8 @@
       "odds": 11.5,
       "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "213   フィリップヴィル 牡2 黒許I56   岩田 望来ワォレススレーシング|和木 太樹|浦河 酒井牧場 | |490- 2|1:11.2       11.5 ⑥"
     },
     {
@@ -396,7 +405,8 @@
       "odds": 5.8,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "316   スマートブライド|牝2栗 |55   武    豊|大川 。徹氏|加藤 征弘|浦河 杵括牧場 | |458- 2|1:11.5| 1    5.8 ②"
     },
     {
@@ -407,10 +417,13 @@
       "horse_number": 14,
       "horse_name": "マリノエスプレッソ",
       "time": "41:11.6",
-      "odds": null,
-      "popularity": null,
+      "odds": 121.3,
+      "popularity": 13,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "7|14| マリノエスプレッソ|牝2栗 |55 | 横山 典弘矢野 雅子氏|和田 一識|日高入明| 442は 41:11.6|多     121. 3 ⑬"
     },
     {
@@ -420,26 +433,15 @@
       "frame_number": 8,
       "horse_number": 16,
       "horse_name": "アレックスケー",
-      "time": "11:11.9",
-      "odds": null,
+      "time": "1:11.9",
+      "odds": 54.1,
       "popularity": null,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "人気未取得"
+      ],
       "raw_line": "8 |16   アレックスケー有牡2鹿 |56    石枚    秦|小田 健太氏|小野 次郎|浦河 浦河小株衝才|476 8|I1:11.9| クビ     54.1"
-    },
-    {
-      "page": 2,
-      "region": "right",
-      "line_number": 17,
-      "frame_number": 5,
-      "horse_number": 11,
-      "horse_name": "ジゼルアリーナ",
-      "time": "1:12.0",
-      "odds": null,
-      "popularity": null,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "5 110    ジゼルアリーナ|牡2 青旗|56    TT. マーカンド 犬飼   優氏 |井上 智史|新冠 松本 信行| |484寺 OH1:12.0|      18. 1 ⑦"
     },
     {
       "page": 2,
@@ -448,11 +450,12 @@
       "frame_number": 5,
       "horse_number": 9,
       "horse_name": "リコルディオーロ",
-      "time": "11:12.1",
-      "odds": null,
-      "popularity": null,
+      "time": "1:12.1",
+      "odds": 303.6,
+      "popularity": 16,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "5| 9    リコルディオーロ|牡2遍 lss” |4佐藤 交馬2の衝テ|伊藤 圭三|清河 血川 啓-|Bl444 2|I1:12.1| クビ    303.6 ⑯"
     },
     {
@@ -462,11 +465,12 @@
       "frame_number": 1,
       "horse_number": 12,
       "horse_name": "スマートポーション",
-      "time": "11:12.4",
+      "time": "1:12.4",
       "odds": 10.5,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "112   スマートポーション|牝2鹿 55   横山 武史大川 。徹氏|加藤 公太|日高 本問牧場 |BI458 4|I1:12.4| 1    10.5 ④"
     },
     {
@@ -480,7 +484,8 @@
       "odds": 34.3,
       "popularity": 9,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|7 |⑳ ライフイズアソング|牡2鹿 ]56   A. プーシャン|中水 英紀氏|小栗 実米 sierra rarmlB|470- 2|1:13.0| 4      34.3 ⑨"
     },
     {
@@ -491,10 +496,13 @@
       "horse_number": 1,
       "horse_name": "ソットマツモト",
       "time": "41:13.4",
-      "odds": null,
-      "popularity": null,
+      "odds": 67.5,
+      "popularity": 19,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "1| 1   ソットマツモト|牝2鹿 js \"|小林 美駒由井健太郎氏 |竹内 正洋|清河 大北牧場 | |476寺 41:13.4| 2     67.5 ⑲⑫"
     },
     {
@@ -508,7 +516,8 @@
       "odds": 3.4,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |13| アイオブザタイガー牡2黒應56 | 松山 約平]青芝商事由 |矢作 芳人|安平 ファーA| |466   1:55.2       3.4 ①"
     },
     {
@@ -519,10 +528,11 @@
       "horse_number": 7,
       "horse_name": "レッツプレイ",
       "time": "1:56.0",
-      "odds": null,
-      "popularity": null,
+      "odds": 152.2,
+      "popularity": 18,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|7| レッツプレイ|盟2栗 |55” |広長浜 洪緒(費マイスタリオン|鈴本慎大郎|新宮 枯革全社 | 520| 一1:56.0| 2 |152.2⑱"
     },
     {
@@ -536,7 +546,8 @@
       "odds": 6.1,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "212   メタエンドーツダ|牡2鹿 |56   三浦 皇成|望月 文東氏 |尾形 和幸| 部泊 アスラン   516   1:56.9| 5     6.1 ④"
     },
     {
@@ -550,7 +561,8 @@
       "odds": 14.4,
       "popularity": 7,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|16| サ        ー|牡2栗 ls4” |の今村 聖奈寺田 寿男氏|き島 良|新宮 人人逢| 82| 一1:57.6| 4     14.4 ⑦"
     },
     {
@@ -565,6 +577,9 @@
       "popularity": 10,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "馬名を要確認"
+      ],
       "raw_line": "5|9   チ イ カ マ|惣2栗 )55   岩田 康誠[大和屋 暁氏|戸田 博文|浦河辻 牧場| |486   1:58.1| 3     57.5 ⑩"
     },
     {
@@ -575,10 +590,11 @@
       "horse_number": 18,
       "horse_name": "サスケアラン",
       "time": "1:59.0",
-      "odds": null,
-      "popularity": null,
+      "odds": 188.0,
+      "popularity": 15,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "518   サスケアラン|惣2芦 )55   柴田 大知人佐藤 大介氏|和田 雄二|日高 石原牧場 | |454   1:59.0| 5     188. 0 ⑮"
     },
     {
@@ -592,7 +608,8 @@
       "odds": 10.2,
       "popularity": 5,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "213    ドームツアー|惣2鹿 55   武    豊高橋 美雄氏|奥村 武|安平 -ポフーA| |448   2:00.0| 3      10.2 ⑤"
     },
     {
@@ -603,10 +620,11 @@
       "horse_number": 15,
       "horse_name": "ペイシャックス",
       "time": "2:02.9",
-      "odds": null,
-      "popularity": null,
+      "odds": 130.8,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "315    ペイシャックス|牝2栗 55    佐々木大輔|!北所 直人氏|菊川 正達|浦河 山春牧場 | |482    2:02.9| 大療    130.8 ⑪"
     },
     {
@@ -617,10 +635,11 @@
       "horse_number": 4,
       "horse_name": "シエログラーナ",
       "time": "2:03.1",
-      "odds": null,
-      "popularity": null,
+      "odds": 155.0,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "3|4| シエログラーナ|牡2塵56 | 集 人半井 潔|徐 剛田スタッド| |496| 一2:03.1|多      155.0 ⑬"
     },
     {
@@ -634,7 +653,8 @@
       "odds": 2.1,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "2| 2   ディヴァインスペル|牡2鹿 |56   C. ルメール |側サンデーレーシング |木村 哲也| 安平 フー4| 518   2:05.2       2.1 ①"
     },
     {
@@ -648,7 +668,8 @@
       "odds": 18.7,
       "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "313   サトノオールイン|通2 黒許|56   A. プーシャン|里見 治氏|昧名 正義|鈴赦 フジリラアァ-A| |484   2:05.6| 2負    18.7 ⑥"
     },
     {
@@ -662,7 +683,8 @@
       "odds": 11.7,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "1|1  ホウオウシャンテ|牡2栗 |56  横山 武史小笹 芳央氏|高柳 瑞肝|日高 下河辺才場| |492  2:05.7|負    11.7 ④"
     },
     {
@@ -676,7 +698,8 @@
       "odds": 72.6,
       "popularity": 10,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "517   ティアンバンダム|牝2 黒族55   菊沢 一樹[山科 統氏|黒岩 陽一|浦河 杵臼牧場 | |438   2:05.8|     72.6 ⑩"
     },
     {
@@ -690,7 +713,8 @@
       "odds": 19.5,
       "popularity": 7,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "416    ノルンズクラウン|牝2鹿 |55   C. デムーロ|吉田 勝己氏|小林 真了|安平 フーA| |438    2:06.5| 4      19.5 ⑦"
     },
     {
@@ -701,10 +725,11 @@
       "horse_number": 11,
       "horse_name": "コスモウィービング",
       "time": "2:06.6",
-      "odds": null,
-      "popularity": null,
+      "odds": 93.1,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |11    コスモウィービング|牡2 黒誘|56    柴田 大知箇ピッグレボファ-ム|伊藤 大土| 新冠 豊栄牧場 | |480    2:06.6|巡      93.1 ⑪"
     },
     {
@@ -718,7 +743,8 @@
       "odds": 3.4,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |12   オールシティキング|牡2府 |56   中 マーカンド|藤田 。 晋氏|手 貴久|安平 ポッファーA| |482   2:07.2| 2      3.4 ②"
     },
     {
@@ -732,7 +758,8 @@
       "odds": 22.0,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6|9| ブライトレジーナ|牝2鹿 |55 | 三浦 皇成|前田 幸貴氏 |松永 賜夫|新宮 価式や守| |442   2:07.3|     22.0 ⑧"
     },
     {
@@ -746,7 +773,8 @@
       "odds": 57.4,
       "popularity": 9,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "813   スプリングモア有|牝2春 |55   松岡 正海渡邊 英俊氏|田中 剛|浦河 谷川牧場| |446   2:07.6| 1 外    57.4 ⑨"
     },
     {
@@ -757,10 +785,11 @@
       "horse_number": 4,
       "horse_name": "ヒーラーズゴールド",
       "time": "2:07.7",
-      "odds": null,
-      "popularity": null,
+      "odds": 99.5,
+      "popularity": 12,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "3|4| ヒーラーズゴールド|牡2栗 |56 | 横山 琉人|移コ4モヴューフーム|手塚 貴徳|新年 ラ2キダュー| |432| 一2:07.7|多       99.5 ⑫"
     },
     {
@@ -771,10 +800,11 @@
       "horse_number": 18,
       "horse_name": "ヴィー",
       "time": "2:07.8",
-      "odds": null,
-      "popularity": null,
+      "odds": 148.7,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "518   ア ヴィー ヴ牡2時議I56   原   優介|西 。洗明氏|青木 孝文|勧炒 谷岡スタット| |492    2:07.8|外     148.7 ⑬"
     },
     {
@@ -789,6 +819,9 @@
       "popularity": 5,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "1|2| シュヴァルツシルト|牡3時工55\" |小林 美馬 人PAT |田島 俊明|徐 前田ファーム| |486け 81:11.1       12.2 ⑤"
     },
     {
@@ -802,7 +835,8 @@
       "odds": 6.4,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "1| 1   アイアンパイク|牝3鹿 ]55   横山 典弘浅田 次郎氏|村田 一誠|刻今 牧場| |448- 4h1:11.9| 1      6.4 ②"
     },
     {
@@ -817,6 +851,9 @@
       "popularity": 1,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "6 |12   ホウオウザロイヤル |牡3栗 |57    C. デムーロ小笹 芳央氏]環 宜征安平 アー-AlBI532- 21:12.0|刀      2.1 ①"
     },
     {
@@ -830,7 +867,8 @@
       "odds": 9.3,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "214   スタームーンナイト|牡3鹿 57   横山 武史|中村 祐子氏|中千 英二| 的刻 ケアゼァ-AlB |498- 2|1:12.3| 1 ダ    9.3 ④"
     },
     {
@@ -840,11 +878,12 @@
       "frame_number": 4,
       "horse_number": 18,
       "horse_name": "ゲームカレンダー",
-      "time": "11:12.4",
-      "odds": null,
-      "popularity": null,
+      "time": "1:12.4",
+      "odds": 78.3,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "418   ゲームカレンダー|牡3鹿 |57   佐々木大輔|障部 博之氏|小笠 倫弘|新冠 村上 欲哉| |448上 0I1:12.4|負     78.3 ⑪"
     },
     {
@@ -855,10 +894,11 @@
       "horse_number": 16,
       "horse_name": "カップッチョ",
       "time": "1:13.2",
-      "odds": null,
-      "popularity": null,
+      "odds": 419.6,
+      "popularity": 16,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "8 |16   カップッチョ有牡9鹿 |58   代   弘人【軍ミルファーム |佐藤 吉勝|浦河 ミシファーム| |508 2|1:13.2| クビ   419.6 ⑯"
     },
     {
@@ -868,11 +908,12 @@
       "frame_number": 4,
       "horse_number": 8,
       "horse_name": "アイファーシャドー",
-      "time": "11:52.4",
+      "time": "1:52.4",
       "odds": 16.0,
       "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|8|や5アイファーシャドー|牡4春 |]58   凡内 祐次|中島   稔氏 |蛇名 利弘|維炒 野表 篤夫| |452寺 4I1:52.4| 2    16.0 ⑥"
     },
     {
@@ -883,10 +924,11 @@
       "horse_number": 12,
       "horse_name": "レッドベルダンス",
       "time": "1:52.5",
-      "odds": null,
-      "popularity": null,
+      "odds": 50.1,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |12    レッドベルダンス|牡4鹿 |58    石川裕紀人|條東京ホ-スレーシッグ|手塚 貴久| 安平 -ザツーA| 490寺10|1:52.5|刀      50.1 ⑪"
     },
     {
@@ -900,7 +942,8 @@
       "odds": 4.2,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "417    ウリズンベー有牡3栗 |57    戸崎 圭太|和G1レーシング|吉賀 大生| 安平 追分ファーム| |484 12|1:52.6| クビ     4.2 ①"
     },
     {
@@ -910,11 +953,12 @@
       "frame_number": 2,
       "horse_number": 3,
       "horse_name": "ホウキボ",
-      "time": "11:52.8",
+      "time": "1:52.8",
       "odds": 6.8,
       "popularity": 5,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "2|3| ホウキボ シシ騙6栗|58    和松山 弘平ばドルフィン |堀 宣征遂 名mwerthlBl520寺18I1:52.8| 負       6.8 ⑤"
     },
     {
@@ -928,8 +972,26 @@
       "odds": 18.0,
       "popularity": 7,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "111   ナイトスラッガー|牡5 黒謀|58   武     豊|東豊物産帆 |小手川 準|日高 竹島 幸治| |532 4|1:53.2| 2 刀    18.0 ⑦"
+    },
+    {
+      "page": 4,
+      "region": "right",
+      "line_number": 17,
+      "frame_number": 1,
+      "horse_number": 1,
+      "horse_name": "バートラガッツ",
+      "time": "61:53.4",
+      "odds": 4.7,
+      "popularity": 2,
+      "finish_order": null,
+      "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
+      "raw_line": "11 2    バートラガッツ|牡3鹿 |57    C. デムーロ|衝シルクレーシング|池添 。 学|安平 ザッファーム| 514- 61:53.4| 負       4.7 ②"
     },
     {
       "page": 4,
@@ -938,11 +1000,12 @@
       "frame_number": 6,
       "horse_number": 11,
       "horse_name": "フクチャントウメイ",
-      "time": "11:54.4",
-      "odds": null,
-      "popularity": null,
+      "time": "1:54.4",
+      "odds": 116.7,
+      "popularity": 15,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |11   フクチャントウメイ|双5府 |58    木帳 巧也|福田 義明氏|加藤 征弘|千歳 社台ファーム| |538 6l1:54.4| 6      116. 7 ⑮"
     },
     {
@@ -956,7 +1019,8 @@
       "odds": 20.2,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "316    ユイノマチブセ|牡6府 |58    木幡 初也|由井健太郎氏 |竹内 正洋|新窟 川島牧場 | |456 4|1:54.5|       20.2⑧"
     },
     {
@@ -967,25 +1031,12 @@
       "horse_number": 15,
       "horse_name": "タイヨウフレア",
       "time": "1:55.0",
-      "odds": null,
-      "popularity": null,
+      "odds": 270.1,
+      "popularity": 16,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "315    タイヨウフレア|牝4栗 |56    野中悠太郎|小林 佑一氏|穫浦 宏昭|白老 電柚放 |510に10|1:55.0| 3     270. 1 ⑯"
-    },
-    {
-      "page": 4,
-      "region": "right",
-      "line_number": 22,
-      "frame_number": 7,
-      "horse_number": 11,
-      "horse_name": "カゼノタカトン",
-      "time": "1:55.2",
-      "odds": 23.8,
-      "popularity": 9,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "7 114   カゼノタカトン|牡4鹿 |]58    岩田 望来|深井   知氏 |久保田貴士| 維炒 飛野牧場 | |484+ 6|1:55.2| 時      23.8 ⑨"
     },
     {
       "page": 4,
@@ -995,10 +1046,13 @@
       "horse_number": 9,
       "horse_name": "アオハルブルース",
       "time": "61:56.9",
-      "odds": null,
-      "popularity": null,
+      "odds": 46.8,
+      "popularity": 10,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "5|9   アオハルブルース|牡3鹿 |57 | A プーシャン|小野寺悠太氏|栗田 、徹|か 名請城電| 522F 61:56.9| 5     46. 8 ⑩"
     },
     {
@@ -1013,6 +1067,10 @@
       "popularity": 3,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然",
+        "馬名を要確認"
+      ],
       "raw_line": "5|8| イ    ブ   キ|牡3栗 |54 | 岩田 望来際COEメール|失野 英一|千歳 社台ファー-ム| |478 82:35.6       5.0 ③"
     },
     {
@@ -1027,6 +1085,9 @@
       "popularity": 5,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "4|6   カレンラップスター 牡4 黒放|56   松山 約平鈴木 隆司氏|小株 真也|安平 7-A| 1512 22:36.1|     10.7 ⑤"
     },
     {
@@ -1040,7 +1101,8 @@
       "odds": 2.6,
       "popularity": 1,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|5| エーデルゼーレ!牡3 黒工55 | C. デムーロ|山社台レースホース|堀 宣行|千歳 社台ファーム| |472H 2|2:36.2|       2.6①"
     },
     {
@@ -1054,7 +1116,8 @@
       "odds": 4.3,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "3|3    ピックデムッシュ|通4 青葵|57    C. ルメール吉田 勝己氏|鹿戸 雄一|安平 7-A| 1460け 6|2:37.0|       4.3②"
     },
     {
@@ -1068,7 +1131,8 @@
       "odds": 29.3,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6|9    シャドウマスター牡3鹿 |53   菅原 明良飯塚 知一氏 |杉山 哨紀| 千歳 社台ファーム| |494士 0|2:37.2| 1      29.3 ⑧"
     },
     {
@@ -1079,10 +1143,11 @@
       "horse_number": 7,
       "horse_name": "ウインマイルート",
       "time": "2:37.3",
-      "odds": null,
-      "popularity": null,
+      "odds": 117.3,
+      "popularity": 12,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "5|7| ウインマイルート|牡7累 56 | 凡内 祐次息ウイン     鈴木慎大郎|新完 ララエル | |454け 6|2:37.3|%     117.3 ⑫"
     },
     {
@@ -1096,7 +1161,8 @@
       "odds": 3.6,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "516   イノセントキャット |牝5栗 |56   横山 武史|称G1レーシング|久保田貴土| 安平 追分ファーム| |452 4|1:10.7        3.6②"
     },
     {
@@ -1106,11 +1172,12 @@
       "frame_number": 1,
       "horse_number": 1,
       "horse_name": "タカネノハナコサン",
-      "time": "11:11.1",
+      "time": "1:11.1",
       "odds": 9.5,
       "popularity": 4,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "1|1   タカネノハナコサン|牝6鹿 |56   横山 和生|三宅 勝俊氏|縮万 列新窟 つつみ牧場|BI490- 6l1:11.1| 2     9.5④"
     },
     {
@@ -1120,11 +1187,12 @@
       "frame_number": 4,
       "horse_number": 4,
       "horse_name": "人フスプランドウゥウール",
-      "time": "11:11.3",
-      "odds": null,
-      "popularity": null,
+      "time": "1:11.3",
+      "odds": 83.5,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "4|4|人フスプランドウゥウール|牡5 黒衣|58   石神 深道箇ターフ・スポート|和田 雄二|浦河 区人服部衝才 |478寺 0OI1:11.3| 1    83.5⑪"
     },
     {
@@ -1134,11 +1202,12 @@
       "frame_number": 8,
       "horse_number": 13,
       "horse_name": "ワンダラ",
-      "time": "11:11.4",
+      "time": "1:11.4",
       "odds": 9.9,
       "popularity": 5,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "813  ワンダラ 一|牡4栗 |58  丹内 祐次今村 明浩氏|黒岩 陽一|浦河 大鳥牧場 | |540寺 0I1:11.4| クビ   9.9 ⑤"
     },
     {
@@ -1148,11 +1217,12 @@
       "frame_number": 7,
       "horse_number": 11,
       "horse_name": "タイセイジャスパー",
-      "time": "11:11.7",
-      "odds": null,
-      "popularity": null,
+      "time": "1:11.7",
+      "odds": 149.7,
+      "popularity": 12,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |11    タイセイジャスパー|双7栗 |58    谷原 柚希田中 成奉氏|合藤 主三|新冠 7ミイスタットIBI500 6l1:11.7|     149. 7 ⑫"
     },
     {
@@ -1166,7 +1236,8 @@
       "odds": 30.9,
       "popularity": 7,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "517   キャリーグレイス|牝4栗 |56   菊沢 一樹水上ふじ子氏 |寺島 良|浦河 笠松牧場| |452エ 01:11.8|刀    30.9 ⑦"
     },
     {
@@ -1176,11 +1247,12 @@
       "frame_number": 2,
       "horse_number": 12,
       "horse_name": "パルデン",
-      "time": "11:12.3",
-      "odds": null,
-      "popularity": null,
+      "time": "1:12.3",
+      "odds": 219.2,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "212   パルデン ス|牡8春 |58   信   弘人|山本三津子氏|森 一誠]千歳 社台ファーム|B|512 6I1:12.3| 1    219.2 ⑬"
     },
     {
@@ -1194,8 +1266,24 @@
       "odds": 38.4,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "618   ロサンゼルス|牡5鹿 |58   佐々木大輔!帆モンレーヴ |伊座 持三|維紗 グランド牧場|B 522- 1:12.7| 2    38.4 ⑧"
+    },
+    {
+      "page": 6,
+      "region": "left",
+      "line_number": 16,
+      "frame_number": 1,
+      "horse_number": 1,
+      "horse_name": "クロワデュノンール",
+      "time": "2:33.0",
+      "odds": 4.0,
+      "popularity": 1,
+      "finish_order": null,
+      "verification": "候補抽出済み",
+      "warnings": [],
+      "raw_line": "11 1     クロワデュノンール|特4 理鹿|58     C. デムーロ|舌サンデーレーシング]| 斉藤 崇史| 安平 ノーザンファーム| 1516| 上 6|2:33.0           4.0 ①"
     },
     {
       "page": 6,
@@ -1204,26 +1292,13 @@
       "frame_number": 1,
       "horse_number": 12,
       "horse_name": "ダンノンンデサイル",
-      "time": "12:33.2",
+      "time": "2:33.2",
       "odds": 5.0,
       "popularity": 2,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "112    ダンノンンデサイル|牡5栗 |58    戸崎圭太|介ダフックス   安田 翔佑| 千歳 社全ファーム|B 1522|十 @l2:33.2|妹      5.0 ②"
-    },
-    {
-      "page": 6,
-      "region": "left",
-      "line_number": 20,
-      "frame_number": 8,
-      "horse_number": 11,
-      "horse_name": "スミョン",
-      "time": "12:33.6",
-      "odds": null,
-      "popularity": null,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "8 116 ゴ リ ア ッ ト|世6塵 |58   C.。 スミョン|室2Ae みン中F タラファール| 独 。 Set | 502F 6I2:33.6| 2    11.4 (⑦"
     },
     {
       "page": 6,
@@ -1233,25 +1308,12 @@
       "horse_number": 16,
       "horse_name": "ヴェルテンベルク",
       "time": "2:33.7",
-      "odds": null,
-      "popularity": null,
+      "odds": 120.7,
+      "popularity": 16,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "316   ヴェルテンベルク|牡6鹿 |58   構山 典弘|理田 早哉氏|宮本 博|千歳 社全ファーム| |486|十 2|2:33.7| 外     120. 7 ⑯"
-    },
-    {
-      "page": 6,
-      "region": "left",
-      "line_number": 23,
-      "frame_number": 7,
-      "horse_number": 11,
-      "horse_name": "チェ",
-      "time": "2:33.9",
-      "odds": 9.7,
-      "popularity": 5,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "7 113 プ チェ ン|牡3 黒鹿|56   松山。 弥平|フォレストレーシング]|棚山。晴紀| 安平 ノーザンファーム| 1518|十 4|2:33.9| 1      9.7 ⑤"
     },
     {
       "page": 6,
@@ -1261,10 +1323,11 @@
       "horse_number": 12,
       "horse_name": "へデントー一",
       "time": "2:34.3",
-      "odds": null,
-      "popularity": null,
+      "odds": 93.2,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |12   へデントー一 ルル|牡5 黒鹿|58    A. プーシャン |キャロットファーム| 木村 哲也| 安平 ノーザンファーム| 1486|士 0|2:34.3| 1       93. 2 ⑬"
     },
     {
@@ -1278,22 +1341,9 @@
       "odds": 91.0,
       "popularity": 3,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "2 | 4    アデドマイマヤテラ|牡5芦 ]58    岩田 康誠|近藤 旬子氏|友道 康夫| 安平 ノーザンファーム| |498    2:34.4| 1      91.0 ③⑬"
-    },
-    {
-      "page": 6,
-      "region": "left",
-      "line_number": 29,
-      "frame_number": 5,
-      "horse_number": 1,
-      "horse_name": "マスカレードボール",
-      "time": "2:34.5",
-      "odds": 6.5,
-      "popularity": 4,
-      "finish_order": null,
-      "verification": "要確認",
-      "raw_line": "5 1|10    マスカレードボール|特4 黒鹿|58     C. ルメール |埋社全レースホース|手塚 貴久| 千歳 社台ファーム| |476|一 2|2:34.5| 婦        6.5 ④"
     },
     {
       "page": 6,
@@ -1307,6 +1357,9 @@
       "popularity": 3,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "馬名を要確認"
+      ],
       "raw_line": "6 |11   レン ガ レイ ラ|牡5鹿 |56   岩田 _望来|血サンデーレーシング| 木村 哲也| 安平 ノーザンファーム| |490|一 4|2:34.9| 2 二    5.5 ③"
     },
     {
@@ -1317,10 +1370,13 @@
       "horse_number": 18,
       "horse_name": "メイショウタバル",
       "time": "22:35.2",
-      "odds": null,
-      "popularity": null,
+      "odds": 10.8,
+      "popularity": 6,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "418    メイショウタバル|牡5鹿 |58    武      豊和松本 好隆氏|石橋 守|浦河 三嶋牧場   502]十 22:35.2| 1     10.8〈⑥"
     },
     {
@@ -1331,10 +1387,11 @@
       "horse_number": 13,
       "horse_name": "エコゴロディノンス",
       "time": "2:35.6",
-      "odds": null,
-      "popularity": null,
+      "odds": 87.5,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "213    エコゴロディノンス|牡4 黒塵|58    田口 貫太|原村 正紀氏 |大久保龍志| 安平 ノーザンファーム| |482|一 4|2:35.6| 2 二     87. 5 ⑬"
     },
     {
@@ -1345,10 +1402,11 @@
       "horse_number": 14,
       "horse_name": "ジュウリョクビピエロ",
       "time": "2:36.4",
-      "odds": null,
-      "popularity": null,
+      "odds": 24.0,
+      "popularity": 9,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "7 |14    ジュウリョクビピエロ|特3栗 |54    今村 媒奈|近藤健介氏|寺島 良|約炒 飛野牧場   474|一 6|2:36.4| 5       24.0 (⑨"
     },
     {
@@ -1359,10 +1417,11 @@
       "horse_number": 15,
       "horse_name": "アルデトップガン",
       "time": "1:36.3",
-      "odds": null,
-      "popularity": null,
+      "odds": 32.0,
+      "popularity": 11,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "8 |15   アルデトップガン|牡鹿 |55   菅原 明良|秋元 竜弥氏|田中 剛|浦河 上山牧場 | |476|十 2|1:36.3       32.0 ⑪"
     },
     {
@@ -1377,6 +1436,9 @@
       "popularity": 1,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "7 |13   インパクトシー 牡4 黒雇|57    岩田 望来申村 昭博氏|大竹 正博|日高北田 剛| |540- 61:36.4|クビ     3.6 ①"
     },
     {
@@ -1386,11 +1448,12 @@
       "frame_number": 6,
       "horse_number": 11,
       "horse_name": "クールデイトナ",
-      "time": "11:36.5",
+      "time": "1:36.5",
       "odds": 11.2,
       "popularity": 5,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "6 |11   クールデイトナ|牡3鹿 |55    三浦 皇成川上 哲司氏|宮地 貴稔|平取 清水牧場| |490寺 2|I1:36.5|      11.2 ⑤"
     },
     {
@@ -1404,7 +1467,8 @@
       "odds": 21.7,
       "popularity": 8,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "315   ロンドドボス|牝4府 |54   C. デムーロ 信キャロットファーム|藤原 英昭| 安平 ザッファーム| |468|一 4|1:36.6| クビ    21.7 ⑧"
     },
     {
@@ -1418,7 +1482,8 @@
       "odds": 6.1,
       "popularity": 3,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "418    ジャサルディア|惣4府 |55    武      豊和サンデーレーシング|辻 哲英| 安平 ザッファーム| |482|填 2|1:36.7|        6.1 ③"
     },
     {
@@ -1429,10 +1494,11 @@
       "horse_number": 16,
       "horse_name": "ブプブランデーロック",
       "time": "1:36.8",
-      "odds": null,
-      "popularity": null,
+      "odds": 133.8,
+      "popularity": 14,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "8 |16    ブプブランデーロック|牡7栗 |]54     原    優介 IPAホースレーシング |青木 孝文|新冠 川上牧場 | |484エ 0O1:36.8|ぢ      133.8 ⑭"
     },
     {
@@ -1447,6 +1513,9 @@
       "popularity": 9,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然"
+      ],
       "raw_line": "1|1    チャンネルトンネル|牡5鹿 |57    岩田 康誠|窪田 芳郎氏|福永 祐一|新冠 大楽牧場 | |482上 21:36.9|      23.2 ⑨"
     },
     {
@@ -1456,11 +1525,12 @@
       "frame_number": 3,
       "horse_number": 6,
       "horse_name": "コスモアンソロジー",
-      "time": "11:37.0",
-      "odds": null,
-      "popularity": null,
+      "time": "1:37.0",
+      "odds": 39.9,
+      "popularity": 13,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "3|6    コスモアンソロジー |牡4 黒鹿|55    丹内 祐次|移ビピッグレファーム|意藤 貴行|新冠 ララクボ | |464け 8I1:37.0|クビ     39.9 ⑬"
     },
     {
@@ -1475,6 +1545,10 @@
       "popularity": 4,
       "finish_order": null,
       "verification": "要確認",
+      "warnings": [
+        "タイムの数値が不自然",
+        "馬名を要確認"
+      ],
       "raw_line": "213    マク リ 一 ルル|牡3 黒許|56    中. マーカンド 作シルクレーシング|手塚 貴久| 安平 ザッファ-ム| B 470寺21:37.1|刀       9.1 ④"
     },
     {
@@ -1484,13 +1558,14 @@
       "frame_number": 1,
       "horse_number": 12,
       "horse_name": "コートアリシアン",
-      "time": "11:37.2",
+      "time": "1:37.2",
       "odds": 11.5,
       "popularity": 6,
       "finish_order": null,
-      "verification": "要確認",
+      "verification": "候補抽出済み",
+      "warnings": [],
       "raw_line": "112    コートアリシアン|牡4粟 ]55    松山 弘平|吉田 照哉氏 |伊藤 大土|千歳 社台ファーム| |448|- 6I1:37.2|       11.5 ⑥"
     }
   ],
-  "message": "馬番・馬名・タイム・オッズ・人気の候補を抽出。着順は未確定です。"
+  "message": "1～6ページから馬データ候補を抽出。7ページ以降は馬データ化の対象外。着順は未確定。"
 }
