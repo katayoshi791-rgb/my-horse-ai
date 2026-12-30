@@ -1,5 +1,6 @@
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -34,11 +35,8 @@ def find_pdf():
 
 def preprocess_image(image):
     image = ImageOps.grayscale(image)
-
     image = ImageEnhance.Contrast(image).enhance(2.0)
-
     image = ImageEnhance.Sharpness(image).enhance(2.0)
-
     image = image.filter(
         ImageFilter.UnsharpMask(
             radius=2,
@@ -46,24 +44,17 @@ def preprocess_image(image):
             threshold=3
         )
     )
-
     image = image.point(
         lambda pixel: 255 if pixel > 175 else 0
     )
-
     return image
 
 
 def split_page(image):
     width, height = image.size
 
-    left = image.crop(
-        (0, 0, width // 2, height)
-    )
-
-    right = image.crop(
-        (width // 2, 0, width, height)
-    )
+    left = image.crop((0, 0, width // 2, height))
+    right = image.crop((width // 2, 0, width, height))
 
     return left, right
 
@@ -76,24 +67,41 @@ def run_ocr(image, config):
     )
 
 
-def read_region(image, region_name):
-    processed = preprocess_image(image)
+def extract_candidates(text, page_number, region):
+    candidates = []
+    lines = text.splitlines()
 
-    normal_text = run_ocr(
-        image,
-        "--psm 6"
-    )
+    for line_number, line in enumerate(lines, start=1):
+        line = line.strip()
 
-    enhanced_text = run_ocr(
-        processed,
-        "--psm 6"
-    )
+        if not line:
+            continue
 
-    return {
-        "region": region_name,
-        "normal_text": normal_text,
-        "enhanced_text": enhanced_text
-    }
+        # 走破タイムらしい文字列を探す
+        times = re.findall(
+            r"\d{1,2}:\d{2}\.\d",
+            line
+        )
+
+        # タイムまたは着差らしい情報がない行は除外
+        if not times:
+            continue
+
+        # 日本語を含まない行は除外
+        if not re.search(r"[ぁ-んァ-ヶ一-龠]", line):
+            continue
+
+        candidates.append({
+            "page": page_number,
+            "region": region,
+            "line_number": line_number,
+            "provisional_order": len(candidates) + 1,
+            "time_candidates": times,
+            "raw_line": line,
+            "verification": "未確認"
+        })
+
+    return candidates
 
 
 def create_jra_data():
@@ -107,6 +115,7 @@ def create_jra_data():
     )
 
     pages = []
+    all_candidates = []
     text_parts = []
 
     for page_number, image in enumerate(images, start=1):
@@ -116,34 +125,60 @@ def create_jra_data():
 
         left_image, right_image = split_page(image)
 
-        left_result = read_region(
-            left_image,
-            "left"
-        )
+        regions = [
+            ("left", left_image),
+            ("right", right_image)
+        ]
 
-        right_result = read_region(
-            right_image,
-            "right"
-        )
-
-        pages.append({
+        page_data = {
             "page": page_number,
-            "left": left_result,
-            "right": right_result
-        })
+            "regions": []
+        }
 
-        for result in [left_result, right_result]:
+        for region_name, region_image in regions:
+            normal_text = run_ocr(
+                region_image,
+                "--psm 6"
+            )
+
+            enhanced_text = run_ocr(
+                preprocess_image(region_image),
+                "--psm 6"
+            )
+
+            candidates = extract_candidates(
+                normal_text,
+                page_number,
+                region_name
+            )
+
+            all_candidates.extend(candidates)
+
+            page_data["regions"].append({
+                "region": region_name,
+                "normal_text": normal_text,
+                "enhanced_text": enhanced_text,
+                "candidate_count": len(candidates)
+            })
+
             text_parts.append(
                 f"\n===== PAGE {page_number} "
-                f"{result['region'].upper()} NORMAL =====\n"
-                f"{result['normal_text']}"
+                f"{region_name.upper()} NORMAL =====\n"
+                f"{normal_text}"
             )
 
             text_parts.append(
                 f"\n===== PAGE {page_number} "
-                f"{result['region'].upper()} ENHANCED =====\n"
-                f"{result['enhanced_text']}"
+                f"{region_name.upper()} ENHANCED =====\n"
+                f"{enhanced_text}"
             )
+
+            print(
+                f"{region_name}: "
+                f"{len(candidates)}件の候補行を抽出"
+            )
+
+        pages.append(page_data)
 
     extracted_text = "\n".join(text_parts)
 
@@ -156,16 +191,22 @@ def create_jra_data():
         "updated_at": datetime.now(
             timezone.utc
         ).isoformat(),
+
         "source": "JRA PDF OCR",
         "source_file": pdf_path.name,
-        "status": "enhanced_ocr_completed",
+
+        "status": "candidate_extraction_completed",
+
         "page_count": len(images),
-        "race_count": 0,
+        "candidate_count": len(all_candidates),
+
         "races": [],
-        "extracted_pages": pages,
+
+        "candidate_rows": all_candidates,
+
         "message": (
-            "左右分割・白黒強調OCRが完了しました。"
-            "レース情報の構造化は未完了です。"
+            "OCR文字列から走破タイムを含む馬の候補行を抽出しました。"
+            "着順・馬番・馬名はまだ確定していません。"
         )
     }
 
@@ -178,9 +219,12 @@ def create_jra_data():
         encoding="utf-8"
     )
 
+    print("--------------------")
+    print("OCR処理完了")
     print("ページ数:", len(images))
-    print("抽出文字数:", len(extracted_text))
-    print("OCR処理が完了しました。")
+    print("候補行数:", len(all_candidates))
+    print("出力:", OUTPUT_FILE)
+    print("--------------------")
 
 
 if __name__ == "__main__":
