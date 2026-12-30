@@ -1,0 +1,29 @@
+
+name: Audit Sample
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Create audit sample
+        run: python audit_sample.py
+
+      - name: Upload CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-sample
+          path: audit_sample.csv
