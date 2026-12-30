@@ -10,6 +10,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,13 +20,13 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Create audit sample
+      - name: Create coverage report
         run: python audit_sample.py
 
       - name: Save CSV to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-　　　　　　　git add coverage_report.csv
-　　　　　　　git commit -m "Add coverage report" || echo "No changes"
-　　　　　　　git push
+          git add coverage_report.csv
+          git commit -m "Add coverage report" || echo "No changes"
+          git push
