@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:#101827;color:#f1f5f9;
- font-family:-apple-system,BlinkMacSystemFont,sans-serif
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
 }
 header{padding:22px 18px;background:#17243a}
 h1{margin:0;font-size:23px}
@@ -17,26 +17,32 @@ h1{margin:0;font-size:23px}
 main{padding:15px;max-width:680px;margin:auto}
 .panel{
  background:#1b293e;border:1px solid #34445c;
- border-radius:14px;padding:16px;margin-bottom:14px
+ border-radius:14px;padding:16px;margin-bottom:14px;
 }
 label{display:block;color:#aab8ca;font-size:12px;margin:12px 0 7px}
 select,button{
  width:100%;padding:13px;border-radius:9px;
  border:1px solid #52647d;background:#26374f;
- color:white;font-size:15px
+ color:white;font-size:15px;
 }
-button{background:#2877d8;border:0;font-weight:bold;margin-top:15px}
+button{
+ background:#2877d8;border:0;font-weight:bold;
+ margin-top:15px;
+}
 .status{font-size:13px;color:#aab8ca;line-height:1.7}
 .horse{
  background:#26364d;border-radius:11px;
- padding:14px;margin-top:10px
+ padding:14px;margin-top:10px;
 }
 .horse-top{display:flex;justify-content:space-between;gap:8px}
 .horse-name{font-weight:bold;font-size:16px}
 .score{color:#7fc5ff;font-weight:bold;white-space:nowrap}
 .detail{font-size:12px;color:#aab8ca;margin-top:8px;line-height:1.8}
 .mark{font-size:19px;margin-right:5px}
-.bar{height:6px;background:#40516a;border-radius:5px;margin-top:8px;overflow:hidden}
+.bar{
+ height:7px;background:#40516a;border-radius:5px;
+ margin-top:8px;overflow:hidden;
+}
 .bar-inner{height:100%;background:#45a4ed}
 .small{font-size:11px;color:#899bb2;margin-top:7px}
 h3{margin-top:0}
@@ -77,14 +83,15 @@ footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
  <section class="panel">
   <h3>📊 評価方法</h3>
   <div class="detail">
-   全成績：28点分<br>
-   競馬場適性：16点分<br>
-   距離適性：16点分<br>
-   騎手成績：12点分<br>
-   左右回り適性：8点分<br>
-   直近5走：20点分<br><br>
-   出走数が少ない成績は平均値に近づけます。<br>
-   データがない項目は採点対象から外します。
+   全成績：35点<br>
+   競馬場適性：15点<br>
+   距離適性：15点<br>
+   騎手成績：10点<br>
+   左右回り適性：5点<br>
+   直近5走：20点<br><br>
+   出走数が少ない場合は平均値に近づけます。<br>
+   データがない項目は採点対象から外します。<br>
+   総合スコアは0～100点です。
   </div>
  </section>
 
@@ -95,75 +102,105 @@ footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
 </main>
 
 <script>
+"use strict";
+
 let races = [];
 let selectedRaces = [];
 
 const $ = id => document.getElementById(id);
-
 const PRIOR_SCORE = 40;
 const RELIABILITY_K = 5;
 
-function get(obj, keys) {
- for (const key of keys) {
-  if (obj && obj[key] !== undefined &&
-      obj[key] !== null && obj[key] !== "") {
+function clamp(value,min=0,max=100){
+ const n = Number(value);
+ if(!Number.isFinite(n)) return min;
+ return Math.min(max,Math.max(min,n));
+}
+
+function get(obj,keys){
+ for(const key of keys){
+  if(obj && obj[key] !== undefined &&
+     obj[key] !== null && obj[key] !== ""){
    return obj[key];
   }
  }
  return "";
 }
 
-function escapeHtml(value) {
- return String(value).replace(/[&<>"']/g, c => ({
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",
   '"':"&quot;","'":"&#39;"
  })[c]);
 }
 
-function normalizeDate(value) {
- const s = String(value || "").replace(/\D/g,"");
- return s.length >= 8 ? s.substring(0,8) : "";
+function normalizeDate(value){
+ return String(value || "").replace(/\D/g,"").slice(0,8);
 }
 
-async function loadData() {
- try {
-  const response = await fetch("./data.json?t=" + Date.now());
-  if (!response.ok) throw new Error("data.jsonを取得できません");
+// 馬名の表記ゆれを整える
+function normalizeHorseName(value){
+ return String(value || "")
+  .normalize("NFKC")
+  .replace(/[\s　]/g,"")
+  .trim();
+}
+
+function normalizeTrack(value){
+ return String(value || "")
+  .normalize("NFKC")
+  .replace(/[\s　]/g,"")
+  .trim();
+}
+
+function raceNumber(value){
+ const match = String(value || "").match(/\d+/);
+ return match ? Number(match[0]) : null;
+}
+
+async function loadData(){
+ try{
+  const response = await fetch("./data.json?v="+Date.now());
+  if(!response.ok) throw new Error("data.jsonを取得できません");
 
   const data = await response.json();
   races = Array.isArray(data.races) ? data.races : [];
 
   $("status").textContent =
-   "データ更新：" + (data.updated_at || "不明") +
-   " / 登録レース：" + races.length + "件";
+   "データ更新："+(data.updated_at || "不明")+
+   " / 登録レース："+races.length+"件";
 
-  if (!races.length) {
+  if(!races.length){
    $("status").textContent += " / レースデータがありません";
    return;
   }
 
-  const tracks = [...new Set(races.map(r => r.track || "不明"))];
+  const tracks = [...new Set(
+   races.map(r=>r.track || "不明")
+  )];
 
-  $("track").innerHTML = tracks.map(t =>
+  $("track").innerHTML = tracks.map(t=>
    `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`
   ).join("");
 
-  $("track").addEventListener("change", updateRaceList);
-  $("race").addEventListener("change", showRace);
-  $("predict").addEventListener("click", predict);
+  $("track").addEventListener("change",updateRaceList);
+  $("race").addEventListener("change",showRace);
+  $("predict").addEventListener("click",predict);
 
   updateRaceList();
 
- } catch (error) {
-  $("status").textContent = "読み込みエラー：" + error.message;
+ }catch(error){
+  $("status").textContent = "読み込みエラー："+error.message;
  }
 }
 
-function updateRaceList() {
- selectedRaces = races.filter(r => r.track === $("track").value);
+function updateRaceList(){
+ selectedRaces = races.filter(
+  r=>r.track === $("track").value
+ );
 
- $("race").innerHTML = selectedRaces.map((r,i) => {
-  const name = get(r.race_info, ["レース名","競走名","競走名称"]);
+ $("race").innerHTML = selectedRaces.map((r,i)=>{
+  const name = get(r.race_info,["レース名","競走名","競走名称"]);
   return `<option value="${i}">
    ${escapeHtml(r.race_number || i+1)}R
    ${escapeHtml(name)}
@@ -173,205 +210,296 @@ function updateRaceList() {
  showRace();
 }
 
-function currentRace() {
+function currentRace(){
  return selectedRaces[Number($("race").value)] || null;
 }
 
-function showRace() {
+function showRace(){
  const r = currentRace();
- if (!r) return;
+ if(!r) return;
 
  const info = r.race_info || {};
 
  $("raceInfo").innerHTML =
-  "開催日：" + escapeHtml(r.date || "-") + "<br>" +
-  "競馬場：" + escapeHtml(r.track || "-") + "<br>" +
-  "レース：" + escapeHtml(r.race_number || "-") + "R<br>" +
-  "出走馬：" + (r.horses || []).length + "頭<br>" +
-  "距離：" + escapeHtml(get(info,["距離","競走距離"]) || "-") + "<br>" +
-  "馬場状態：" + escapeHtml(get(info,["馬場状態","馬場"]) || "-");
+  "開催日："+escapeHtml(r.date || "-")+"<br>"+
+  "競馬場："+escapeHtml(r.track || "-")+"<br>"+
+  "レース："+escapeHtml(r.race_number || "-")+"R<br>"+
+  "出走馬："+(r.horses || []).length+"頭<br>"+
+  "距離："+escapeHtml(get(info,["距離","競走距離"]) || "-")+"<br>"+
+  "馬場状態："+escapeHtml(get(info,["馬場状態","馬場"]) || "-");
 
  $("summary").textContent = "このレースを分析してください。";
  $("results").innerHTML = "";
 }
 
-function parseRecord(value) {
+// 0-0-1-5形式の成績を解析
+function parseRecord(value){
+ if(value && typeof value === "object"){
+  value = get(value,["成績","record","value"]);
+ }
+
  const match = String(value || "").match(
   /^\s*(\d+)\s*[-－]\s*(\d+)\s*[-－]\s*(\d+)\s*[-－]\s*(\d+)\s*$/
  );
 
- if (!match) return null;
+ if(!match) return null;
 
  const wins = Number(match[1]);
  const seconds = Number(match[2]);
  const thirds = Number(match[3]);
  const others = Number(match[4]);
- const starts = wins + seconds + thirds + others;
+ const starts = wins+seconds+thirds+others;
 
- if (starts === 0) return null;
+ if(!Number.isFinite(starts) || starts<=0) return null;
 
  return {
-  wins, seconds, thirds, others, starts,
-  winRate: wins / starts,
-  placeRate: (wins + seconds + thirds) / starts
+  wins,seconds,thirds,others,starts,
+  winRate:wins/starts,
+  placeRate:(wins+seconds+thirds)/starts
  };
 }
 
-function rawRecordScore(record) {
- if (!record) return null;
- return (
-  record.winRate * 60 +
-  record.placeRate * 40
- ) * 100;
+// 勝率・複勝率を0～1に統一
+function normalizeRate(value){
+ if(value===null || value===undefined || value==="") return null;
+
+ let n = Number(value);
+ if(!Number.isFinite(n)) return null;
+
+ if(n>1) n=n/100;
+
+ return Math.min(1,Math.max(0,n));
 }
 
-function adjustedRecordScore(record) {
- if (!record) return null;
+// 成績を0～100点に変換
+function rawRecordScore(record){
+ if(!record) return null;
+
+ const winRate = normalizeRate(record.winRate);
+ const placeRate = normalizeRate(record.placeRate);
+
+ if(winRate===null || placeRate===null) return null;
+
+ return clamp((winRate*60+placeRate*40)*100);
+}
+
+// 出走数に応じて評価を補正
+function adjustedRecordScore(record){
+ if(!record) return null;
 
  const rawScore = rawRecordScore(record);
- const reliability = record.starts / (record.starts + RELIABILITY_K);
+ if(rawScore===null) return null;
+
+ const reliability =
+  record.starts/(record.starts+RELIABILITY_K);
+
  const adjusted =
-  PRIOR_SCORE +
-  (rawScore - PRIOR_SCORE) * reliability;
+  PRIOR_SCORE+(rawScore-PRIOR_SCORE)*reliability;
 
  return {
-  rawScore,
-  adjustedScore: adjusted,
-  starts: record.starts,
-  reliability
+  rawScore:clamp(rawScore),
+  adjustedScore:clamp(adjusted),
+  starts:record.starts,
+  reliability:clamp(reliability,0,1)
  };
 }
 
-// 直近5走を過去のレースデータから取得
-function getRecentForm(horse, race) {
- const horseName = String(get(horse,["馬名","競走馬名"])).trim();
- const currentDate = normalizeDate(race.date || race.race_id);
+function isExcluded(h){
+ const result = String(
+  get(h,["着差","状態","出走状態"])
+ );
+ return /出走取消|競走除外|取消|除外/.test(result);
+}
 
- if (!horseName || !currentDate) return null;
+// 現在のレースより前のレースか判定
+function isBeforeRace(oldRace,current){
+ const oldDate = normalizeDate(
+  get(oldRace,["date","開催日"])
+ );
+ const currentDate = normalizeDate(
+  get(current,["date","開催日"])
+ );
 
- const pastResults = [];
+ if(!oldDate || !currentDate) return false;
 
- for (const oldRace of races) {
-  const oldDate = normalizeDate(oldRace.date || oldRace.race_id);
+ if(oldDate<currentDate) return true;
+ if(oldDate>currentDate) return false;
 
-  // 現在のレースと同日・未来のレースは使わない
-  if (!oldDate || oldDate >= currentDate) continue;
+ // 同じ日なら、同じ競馬場の先行レースだけを採用
+ const oldTrack = normalizeTrack(oldRace.track);
+ const currentTrack = normalizeTrack(current.track);
 
-  // 同じ馬名の過去成績を探す
-  for (const oldHorse of (oldRace.horses || [])) {
-   const oldName = String(get(oldHorse,["馬名","競走馬名"])).trim();
+ if(!oldTrack || oldTrack!==currentTrack) return false;
 
-   if (oldName !== horseName) continue;
+ const oldNumber = raceNumber(oldRace.race_number);
+ const currentNumber = raceNumber(current.race_number);
 
-   const finish = Number(
-    String(get(oldHorse,["着順","確定着順"])).trim()
+ if(oldNumber===null || currentNumber===null) return false;
+
+ return oldNumber<currentNumber;
+}
+
+// 着順を数字として取り出す
+function extractFinish(value){
+ if(value===null || value===undefined || value==="") return null;
+
+ const text = String(value).trim();
+
+ // 取消・除外・中止などは対象外
+ if(/取消|除外|中止|失格|競走中止|降着/.test(text)){
+  return null;
+ }
+
+ const match = text.match(/^\s*(\d+)/);
+ if(!match) return null;
+
+ const finish = Number(match[1]);
+
+ if(!Number.isInteger(finish) || finish<1) return null;
+
+ return finish;
+}
+
+// 直近5走の成績を取得
+function getRecentForm(horse,race){
+ const horseName = normalizeHorseName(
+  get(horse,["馬名","競走馬名","horse_name","name"])
+ );
+
+ if(!horseName) return null;
+
+ const history = [];
+
+ for(const oldRace of races){
+
+  if(!isBeforeRace(oldRace,race)) continue;
+
+  const oldHorses = Array.isArray(oldRace.horses)
+   ? oldRace.horses : [];
+
+  for(const oldHorse of oldHorses){
+
+   const oldName = normalizeHorseName(
+    get(oldHorse,["馬名","競走馬名","horse_name","name"])
    );
 
-   if (!Number.isFinite(finish) || finish < 1) continue;
+   if(!oldName || oldName!==horseName) continue;
 
-   pastResults.push({
-    date: oldDate,
-    finish,
-    track: oldRace.track || "",
-    raceNumber: oldRace.race_number || ""
+   const finishValue = get(
+    oldHorse,
+    ["着順","確定着順","finish_order","finish"]
+   );
+
+   const finish = extractFinish(finishValue);
+
+   if(finish===null) continue;
+
+   history.push({
+    date:normalizeDate(get(oldRace,["date","開催日"])),
+    track:oldRace.track || "",
+    raceNumber:raceNumber(oldRace.race_number),
+    finish
    });
   }
  }
 
- // 日付の新しい順に並べる
- pastResults.sort((a,b) => b.date.localeCompare(a.date));
-
- const recent = pastResults.slice(0,5);
-
- if (!recent.length) return null;
-
- const scoreMap = {
-  1:100,
-  2:90,
-  3:80,
-  4:70,
-  5:60,
-  6:45,
-  7:45,
-  8:45
- };
-
- let total = 0;
- let weightTotal = 0;
-
- recent.forEach((item,index) => {
-  const weight = 1 / (index + 1);
-  const score = scoreMap[item.finish] || 30;
-
-  total += score * weight;
-  weightTotal += weight;
+ // 日付が新しい順。同日ならレース番号が大きい順
+ history.sort((a,b)=>{
+  if(a.date!==b.date) return b.date.localeCompare(a.date);
+  return (b.raceNumber || 0)-(a.raceNumber || 0);
  });
 
- const rawScore = total / weightTotal;
+ const recent = history.slice(0,5);
 
- // 少ない出走数による過大評価を抑える
- const reliability = recent.length / (recent.length + 5);
- const adjustedScore =
-  PRIOR_SCORE + (rawScore - PRIOR_SCORE) * reliability;
+ if(!recent.length) return null;
+
+ const points = recent.map((r,i)=>{
+  let score;
+
+  if(r.finish===1) score=100;
+  else if(r.finish===2) score=90;
+  else if(r.finish===3) score=80;
+  else if(r.finish===4) score=70;
+  else if(r.finish===5) score=60;
+  else if(r.finish<=8) score=45;
+  else score=30;
+
+  return {
+   score,
+   weight:1/(i+1)
+  };
+ });
+
+ const totalWeight = points.reduce(
+  (sum,p)=>sum+p.weight,0
+ );
+
+ const rawScore = points.reduce(
+  (sum,p)=>sum+p.score*p.weight,0
+ )/totalWeight;
+
+ const reliability =
+  recent.length/(recent.length+RELIABILITY_K);
+
+ const adjusted =
+  PRIOR_SCORE+(rawScore-PRIOR_SCORE)*reliability;
 
  return {
-  score: adjustedScore,
-  starts: recent.length,
-  finishes: recent.map(x => x.finish),
-  dates: recent.map(x => x.date)
+  score:clamp(adjusted),
+  rawScore:clamp(rawScore),
+  starts:recent.length,
+  finishes:recent.map(r=>r.finish)
  };
 }
 
-function isExcluded(h) {
- const result = String(get(h, ["着差","状態","出走状態"]));
- return /出走取消|競走除外|取消|除外/.test(result);
-}
+function scoreHorse(h){
 
-function scoreHorse(h) {
  const race = currentRace();
+ if(!race) return null;
 
  const categories = [
   {
    name:"全成績",
-   weight:28,
+   weight:35,
    record:parseRecord(get(h,["全成績"]))
   },
   {
    name:"競馬場適性",
-   weight:16,
+   weight:15,
    record:parseRecord(get(h,["当競馬場成績"]))
   },
   {
    name:"距離適性",
-   weight:16,
+   weight:15,
    record:parseRecord(get(h,["うち当距離成績"]))
   },
   {
    name:"騎手成績",
-   weight:12,
+   weight:10,
    record:parseRecord(get(h,["騎手成績"]))
   }
  ];
 
- const info = race ? race.race_info || {} : {};
- const direction = String(get(info,["回り","左右","コース"]));
+ const info = race.race_info || {};
+ const direction = String(
+  get(info,["回り","左右","コース"])
+ );
 
  let directionRecord = null;
 
- if (/左/.test(direction)) {
+ if(/左/.test(direction)){
   directionRecord = parseRecord(get(h,["ダート左成績"]));
- } else if (/右/.test(direction)) {
+ }else if(/右/.test(direction)){
   directionRecord = parseRecord(get(h,["ダート右成績"]));
  }
 
  categories.push({
   name:"左右回り適性",
-  weight:8,
+  weight:5,
   record:directionRecord
  });
 
- // 直近5走
- const recent = race ? getRecentForm(h,race) : null;
+ const recent = getRecentForm(h,race);
 
  categories.push({
   name:"直近5走",
@@ -384,33 +512,46 @@ function scoreHorse(h) {
  let availableWeight = 0;
  let reliabilityTotal = 0;
 
- for (const item of categories) {
-  let result = null;
+ for(const item of categories){
 
-  if (item.name === "直近5走" && item.recent) {
-   item.value = item.recent.score;
-   item.starts = item.recent.starts;
-   item.reliability = item.recent.starts / (item.recent.starts + 5);
-  } else {
-   result = adjustedRecordScore(item.record);
-   item.value = result ? result.adjustedScore : null;
-   item.starts = result ? result.starts : null;
-   item.reliability = result ? result.reliability : null;
+  let value = null;
+  let starts = null;
+  let reliability = null;
+
+  if(item.name==="直近5走" && item.recent){
+   value = item.recent.score;
+   starts = item.recent.starts;
+   reliability = item.recent.starts/
+    (item.recent.starts+RELIABILITY_K);
+
+  }else if(item.record){
+
+   const result = adjustedRecordScore(item.record);
+
+   if(result){
+    value = result.adjustedScore;
+    starts = result.starts;
+    reliability = result.reliability;
+   }
   }
 
-  if (item.value === null) continue;
+  item.value = value===null ? null : clamp(value);
+  item.starts = starts;
+  item.reliability = reliability;
 
-  total += item.value * item.weight;
+  if(item.value===null) continue;
+
+  total += item.value*item.weight;
   availableWeight += item.weight;
-  reliabilityTotal += item.reliability * item.weight;
+  reliabilityTotal += item.reliability*item.weight;
  }
 
- const score = availableWeight > 0
-  ? total / availableWeight
+ const score = availableWeight>0
+  ? clamp(total/availableWeight)
   : null;
 
- const confidence = availableWeight > 0
-  ? reliabilityTotal / availableWeight * 100
+ const confidence = availableWeight>0
+  ? clamp(reliabilityTotal/availableWeight*100)
   : 0;
 
  return {
@@ -421,13 +562,15 @@ function scoreHorse(h) {
  };
 }
 
-function predict() {
+function predict(){
+
  const race = currentRace();
- if (!race) return;
+ if(!race) return;
 
  const horses = (race.horses || [])
-  .filter(h => !isExcluded(h))
-  .map(h => {
+  .filter(h=>!isExcluded(h))
+  .map(h=>{
+
    const result = scoreHorse(h);
 
    return {
@@ -440,15 +583,16 @@ function predict() {
     number:get(h,["馬番"]) || "-"
    };
   })
-  .sort((a,b) => {
-   if (a.score === null) return 1;
-   if (b.score === null) return -1;
-   return b.score - a.score;
+  .sort((a,b)=>{
+   if(a.score===null) return 1;
+   if(b.score===null) return -1;
+   return b.score-a.score;
   });
 
- const excluded = (race.horses || []).length - horses.length;
+ const excluded =
+  (race.horses || []).length-horses.length;
 
- if (!horses.length) {
+ if(!horses.length){
   $("summary").textContent = "予想対象の出走馬がいません。";
   $("results").innerHTML = "";
   return;
@@ -458,40 +602,45 @@ function predict() {
  const labels = ["本命","対抗","単穴","穴馬"];
 
  $("summary").innerHTML =
-  "分析対象：" + horses.length + "頭<br>" +
-  "除外対象：" + excluded + "頭<br>" +
-  "直近5走の成績も評価に反映しています。<br>" +
-  "スコアは0～100点の暫定評価です。";
+  "分析対象："+horses.length+"頭<br>"+
+  "除外対象："+excluded+"頭<br>"+
+  "直近5走を含む成績データに基づく暫定評価です。<br>"+
+  "総合スコアは0～100点です。";
 
  $("results").innerHTML = "";
 
- horses.forEach((h,i) => {
+ horses.forEach((h,i)=>{
+
   const div = document.createElement("div");
   div.className = "horse";
 
-  const mark = h.score === null ? "" : (marks[i] || "");
-  const scoreText = h.score === null
+  const mark = h.score===null ? "" : (marks[i] || "");
+
+  const scoreText = h.score===null
    ? "評価データ不足"
-   : h.score.toFixed(1) + "点";
+   : clamp(h.score).toFixed(1)+"点";
 
-  const detail = h.categories.map(c => {
-   const value = c.value === null
+  const detail = h.categories.map(c=>{
+
+   const value = c.value===null
     ? "データなし"
-    : c.value.toFixed(1) + "点";
+    : clamp(c.value).toFixed(1)+"点";
 
-   const starts = c.starts === null
+   const starts = c.starts===null
     ? ""
-    : "（" + c.starts + "走）";
+    : "（"+c.starts+"走）";
 
    let extra = "";
 
-   if (c.name === "直近5走" && c.recent) {
-    extra = "<br>着順：" +
-     c.recent.finishes.join(" → ") + "着";
+   if(c.name==="直近5走" && c.recent){
+    extra = "<br>着順："+c.recent.finishes.join(" → ")+"着";
    }
 
-   return c.name + "：" + value + starts + extra;
+   return c.name+"："+value+starts+extra;
+
   }).join("<br>");
+
+  const barWidth = h.score===null ? 0 : clamp(h.score);
 
   div.innerHTML =
    `<div class="horse-top">
@@ -501,15 +650,16 @@ function predict() {
      </div>
      <div class="score">${scoreText}</div>
     </div>
+
     <div class="detail">
      馬番：${escapeHtml(h.number)} /
-     ${mark ? labels[i] : "ランキング " + (i+1) + "位"}
+     ${mark ? labels[i] : "ランキング "+(i+1)+"位"}
     </div>
+
     <div class="bar">
-     <div class="bar-inner"
-      style="width:${h.score === null ? 0 : Math.max(0,Math.min(100,h.score))}%">
-     </div>
+     <div class="bar-inner" style="width:${barWidth}%"></div>
     </div>
+
     <div class="detail">${detail}</div>
     <div class="small">
      利用可能な評価項目の重み：${h.availableWeight}/100<br>
