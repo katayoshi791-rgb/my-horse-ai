@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T13:14:16.731383+00:00",
+  "updated_at": "2026-12-30T13:21:08.006387+00:00",
   "source": "JRA PDF OCR",
   "source_file": "2026-5nakayama8.pdf",
   "status": "horse_candidates_extracted",
@@ -7,6 +7,7 @@
   "result_page_limit": 6,
   "horse_count": 101,
   "warning_count": 20,
+  "corrected_time_count": 7,
   "races": [],
   "horses": [
     {
@@ -91,13 +92,13 @@
       "frame_number": 4,
       "horse_number": 18,
       "horse_name": "フルールブランシュ",
-      "time": "21:14.5",
+      "time": "1:14.5",
       "odds": 35.1,
       "popularity": 8,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "418   フルールブランシュ|牝2芦 |55   原   優介[大将レーシング |伊藤 伸一| 日高 出口牧場   414|一 21:14.5| 2ダダ    35. 1 ⑧"
     },
@@ -123,13 +124,13 @@
       "frame_number": 3,
       "horse_number": 6,
       "horse_name": "ルナディアナ",
-      "time": "21:15.1",
+      "time": "1:15.1",
       "odds": 17.9,
       "popularity": 7,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "3|6    ルナディアナ|牝2間務ss” |の今村 聖奈|フィールドレーシング|小手川 準|親補 間人緒用484は 21:15.1| 2      17.9 ⑦②"
     },
@@ -155,13 +156,13 @@
       "frame_number": 2,
       "horse_number": 4,
       "horse_name": "サスケソルトバーン",
-      "time": "21:56.3",
+      "time": "1:56.3",
       "odds": 44.6,
       "popularity": 10,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "2|4| サスケソルトバーン|牡2黒骨56 | 柴田 大知|佐藤 大介氏|和田 礁|清河 人六| 480+ 21:56.3| 5     44.6 ⑩"
     },
@@ -292,13 +293,13 @@
       "frame_number": 2,
       "horse_number": 13,
       "horse_name": "ソーンブッシュ",
-      "time": "21:11.1",
+      "time": "1:11.1",
       "odds": 24.5,
       "popularity": 8,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "213    ソーンブッシュ|牡2栗 j56    横山 琉人|ゴドルフィイン | 折科の先弧放656F 21:11.1|      24.5 ⑧"
     },
@@ -846,13 +847,13 @@
       "frame_number": 6,
       "horse_number": 12,
       "horse_name": "ホウオウザロイヤル",
-      "time": "21:12.0",
+      "time": "1:12.0",
       "odds": 2.1,
       "popularity": 1,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "6 |12   ホウオウザロイヤル |牡3栗 |57    C. デムーロ小笹 芳央氏]環 宜征安平 アー-AlBI532- 21:12.0|刀      2.1 ①"
     },
@@ -1508,13 +1509,13 @@
       "frame_number": 1,
       "horse_number": 1,
       "horse_name": "チャンネルトンネル",
-      "time": "21:36.9",
+      "time": "1:36.9",
       "odds": 23.2,
       "popularity": 9,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然"
+        "OCRタイム補正済み"
       ],
       "raw_line": "1|1    チャンネルトンネル|牡5鹿 |57    岩田 康誠|窪田 芳郎氏|福永 祐一|新冠 大楽牧場 | |482上 21:36.9|      23.2 ⑨"
     },
@@ -1540,13 +1541,13 @@
       "frame_number": 2,
       "horse_number": 13,
       "horse_name": "マク",
-      "time": "21:37.1",
+      "time": "1:37.1",
       "odds": 9.1,
       "popularity": 4,
       "finish_order": null,
       "verification": "要確認",
       "warnings": [
-        "タイムの数値が不自然",
+        "OCRタイム補正済み",
         "馬名を要確認"
       ],
       "raw_line": "213    マク リ 一 ルル|牡3 黒許|56    中. マーカンド 作シルクレーシング|手塚 貴久| 安平 ザッファ-ム| B 470寺21:37.1|刀       9.1 ④"
@@ -1567,5 +1568,5 @@
       "raw_line": "112    コートアリシアン|牡4粟 ]55    松山 弘平|吉田 照哉氏 |伊藤 大土|千歳 社台ファーム| |448|- 6I1:37.2|       11.5 ⑥"
     }
   ],
-  "message": "1～6ページから馬データ候補を抽出。7ページ以降は馬データ化の対象外。着順は未確定。"
+  "message": "1～6ページから馬データ候補を抽出。21:で始まるタイムは1:に補正。7ページ以降は馬データ化の対象外。着順は未確定。"
 }
