@@ -222,8 +222,11 @@ function recordScore(record) {
 }
 
 function isExcluded(h) {
- const result = String(get(h, ["着差","状態","出走状態"]));
- return /出走取消|競走除外|競走中止|取消/.test(result);
+
+  const result = String(get(h, ["着差","状態","出走状態"]));
+
+  return /出走取消|競走除外|取消|除外/.test(result);
+
 }
 
 function scoreHorse(h) {
