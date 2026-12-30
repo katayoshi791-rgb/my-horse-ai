@@ -1,4 +1,3 @@
-
 name: Audit Sample
 
 on:
@@ -23,10 +22,13 @@ jobs:
       - name: Create coverage report
         run: python audit_sample.py
 
+      - name: Run factor comparison
+        run: python factor_test.py
+
       - name: Save CSV to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add coverage_report.csv
-          git commit -m "Add coverage report" || echo "No changes"
+          git add coverage_report.csv factor_test.csv
+          git commit -m "Add coverage and factor test reports" || echo "No changes"
           git push
