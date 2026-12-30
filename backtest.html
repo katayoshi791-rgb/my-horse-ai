@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MY HORSE AI - 検証</title>
 <style>
 *{box-sizing:border-box}
@@ -17,36 +17,34 @@ main{max-width:650px;margin:auto;padding:15px}
 .metric strong{font-size:26px;color:#7fc5ff}
 .metric small{display:block;color:#aab8ca}
 button{width:100%;padding:14px;border:0;border-radius:9px;background:#2877d8;color:white;font-size:15px;font-weight:bold}
-a{color:#7fc5ff}
+table{width:100%;font-size:12px;border-collapse:collapse;margin-top:10px}
+td,th{padding:8px 4px;border-bottom:1px solid #40516a;text-align:left}
 footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <header>
 <h1>📊 AI予想検証</h1>
-<div class="status">MY HORSE AI / BACKTEST</div>
+<div class="status">MY HORSE AI / BACKTEST 2.0</div>
 </header>
 <main>
 <section class="panel">
-<h3>検証データ</h3>
+<h3>データ状況</h3>
 <div id="status" class="status">読み込み中...</div>
 <button id="run">検証を実行する</button>
 </section>
-
 <section class="panel">
 <h3>検証結果</h3>
 <div id="results" class="status">実行してください。</div>
 </section>
-
 <section class="panel">
-<h3>注意事項</h3>
+<h3>検証上の注意</h3>
 <div class="status">
-この検証は、現在保存されている出走馬データから暫定スコアを計算し、結果と照合するものです。過去の予想時点で利用できなかった情報が含まれる場合、実際の予測性能とは異なります。また、出走馬のデータが十分でない場合は集計から除外します。
+この検証は暫定評価です。CSVの通算成績が各レースの予測時点の値であることを全件確認できていないため、未来情報の混入を完全には排除できません。的中率の正式な評価には使用しません。
 </div>
 </section>
-<footer>MY HORSE AI / BACKTEST</footer>
+<footer>MY HORSE AI / BACKTEST 2.0</footer>
 </main>
-
 <script>
 let races=[];
 
@@ -56,127 +54,133 @@ async function load(){
   if(!res.ok)throw new Error("data.jsonを取得できません");
   const data=await res.json();
   races=Array.isArray(data.races)?data.races:[];
-  document.getElementById("status").textContent=
-   "読み込みレース数："+races.length+"件";
+  document.getElementById("status").innerHTML=
+   "読み込みレース数："+races.length+"件<br>"+
+   "出走馬データ："+races.reduce((n,r)=>n+(r.horses||[]).length,0)+"頭<br>"+
+   "データ更新："+(data.updated_at||"不明");
  }catch(e){
   document.getElementById("status").textContent=e.message;
  }
 }
 
-function get(obj,keys){
- for(const k of keys){
-  if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=="")return obj[k];
- }
- return "";
+function get(h,key){
+ return h&&h[key]!=null?String(h[key]).trim():"";
 }
 
-function record(v){
+function parseRecord(v){
  const m=String(v||"").match(/^\s*(\d+)-(\d+)-(\d+)-(\d+)\s*$/);
  if(!m)return null;
  const a=m.slice(1).map(Number);
  const n=a.reduce((x,y)=>x+y,0);
- if(!n)return null;
- return {win:a[0]/n,place:(a[0]+a[1]+a[2])/n};
+ if(n===0)return null;
+ return {
+  starts:n,
+  win:a[0]/n,
+  place:(a[0]+a[1]+a[2])/n
+ };
 }
 
-function score(h){
+function recordScore(r){
+ if(!r)return null;
+ return (r.win*60+r.place*40)*100;
+}
+
+function score(h,race){
+ const info=race.race_info||{};
  const items=[
-  [record(get(h,["全成績"])),35],
-  [record(get(h,["当競馬場成績"])),20],
-  [record(get(h,["うち当距離成績"])),20],
-  [record(get(h,["騎手成績"])),15]
+  [recordScore(parseRecord(get(h,"全成績"))),35],
+  [recordScore(parseRecord(get(h,"当競馬場成績"))),20],
+  [recordScore(parseRecord(get(h,"うち当距離成績"))),20],
+  [recordScore(parseRecord(get(h,"騎手成績"))),15]
  ];
+ const direction=get(info,"回り");
+ let side=null;
+ if(direction.includes("左"))side=parseRecord(get(h,"ダート左成績"));
+ if(direction.includes("右"))side=parseRecord(get(h,"ダート右成績"));
+ items.push([recordScore(side),10]);
+
  let total=0,weight=0;
- for(const [r,w] of items){
-  if(!r)continue;
-  total+=(r.win*60+r.place*40)*w;
+ for(const [v,w] of items){
+  if(v===null)continue;
+  total+=v*w;
   weight+=w;
  }
- return weight?total/weight:null;
+ return {
+  score:weight?total/weight:null,
+  weight
+ };
 }
 
 function finish(h){
- const candidates=[
-  get(h,["着順"]),
-  get(h,["確定着順"]),
-  get(h,["入線順位"])
- ];
- for(const v of candidates){
-  const m=String(v).match(/^\s*(\d+)\s*$/);
-  if(m)return Number(m[1]);
- }
- return null;
+ const v=get(h,"着順");
+ if(!/^\d+$/.test(v))return null;
+ const n=Number(v);
+ return n>0?n:null;
 }
 
 function excluded(h){
- return /出走取消|競走除外|競走中止|取消/.test(
-  String(get(h,["着差","状態","出走状態"]))
+ return /取消|除外|中止/.test(
+  get(h,"着差")+get(h,"状態")+get(h,"出走状態")
  );
 }
 
 function run(){
- let checked=0,unknown=0;
+ let checked=0,unknown=0,insufficient=0;
  let win=0,place=0,groupPlace=0;
- let topCount=0;
+ let topFourWin=0;
 
  for(const race of races){
-  const horses=Array.isArray(race.horses)?race.horses:[];
-  const entries=horses
-   .filter(h=>!excluded(h))
-   .map(h=>({h,s:score(h),f:finish(h)}))
-   .filter(x=>x.s!==null);
+  const all=Array.isArray(race.horses)?race.horses:[];
+  const starters=all.filter(h=>!excluded(h));
+  const results=starters.map(finish);
+  if(!starters.length||!results.some(x=>x!==null)){
+   unknown++;
+   continue;
+  }
 
-  if(!entries.length){unknown++;continue;}
+  const ranked=starters.map(h=>{
+   const s=score(h,race);
+   return {h,score:s.score,weight:s.weight,finish:finish(h)};
+  }).sort((a,b)=>{
+   if(a.score===null&&b.score===null)return 0;
+   if(a.score===null)return 1;
+   if(b.score===null)return -1;
+   return b.score-a.score;
+  });
 
-  const hasResults=entries.some(x=>x.f!==null);
-  if(!hasResults){unknown++;continue;}
+  const usable=ranked.filter(x=>x.score!==null);
+  if(!usable.length){
+   insufficient++;
+   continue;
+  }
 
-  const ranked=entries.sort((a,b)=>b.s-a.s);
-  const first=ranked[0];
-  if(first.f===null){unknown++;continue;}
+  const first=usable[0];
+  if(first.finish===null){
+   unknown++;
+   continue;
+  }
 
   checked++;
-  if(first.f===1)win++;
-  if(first.f<=3)place++;
+  if(first.finish===1)win++;
+  if(first.finish<=3)place++;
 
-  const top4=ranked.slice(0,4);
-  if(top4.some(x=>x.f!==null&&x.f<=3))groupPlace++;
-
-  if(top4.some(x=>x.f===1))topCount++;
+  const top4=usable.slice(0,4);
+  if(top4.some(x=>x.finish!==null&&x.finish<=3))groupPlace++;
+  if(top4.some(x=>x.finish===1))topFourWin++;
  }
 
  const pct=(n,d)=>d?(n/d*100).toFixed(1)+"%":"算出不可";
-
  document.getElementById("results").innerHTML=`
- <div class="metric">
-  <small>検証できたレース数</small>
-  <strong>${checked}</strong>
-  <small>レース</small>
- </div>
- <div class="metric">
-  <small>◎本命馬の1着率</small>
-  <strong>${pct(win,checked)}</strong>
-  <small>${win} / ${checked}レース</small>
- </div>
- <div class="metric">
-  <small>◎本命馬の3着以内率</small>
-  <strong>${pct(place,checked)}</strong>
-  <small>${place} / ${checked}レース</small>
- </div>
- <div class="metric">
-  <small>◎○▲☆の3着以内率</small>
-  <strong>${pct(groupPlace,checked)}</strong>
-  <small>${groupPlace} / ${checked}レース</small>
- </div>
- <div class="metric">
-  <small>着順不明・評価不能</small>
-  <strong>${unknown}</strong>
-  <small>レース</small>
- </div>
- <p class="status">※4頭のうち少なくとも1頭が3着以内に入ったレースの割合です。これは各馬の複勝率ではありません。</p>
+ <div class="metric"><small>検証できたレース</small><strong>${checked}</strong><small>レース</small></div>
+ <div class="metric"><small>◎本命馬の1着率</small><strong>${pct(win,checked)}</strong><small>${win}/${checked}</small></div>
+ <div class="metric"><small>◎本命馬の3着以内率</small><strong>${pct(place,checked)}</strong><small>${place}/${checked}</small></div>
+ <div class="metric"><small>◎○▲☆の3着以内率</small><strong>${pct(groupPlace,checked)}</strong><small>${groupPlace}/${checked}</small></div>
+ <div class="metric"><small>◎○▲☆の1着的中率</small><strong>${pct(topFourWin,checked)}</strong><small>${topFourWin}/${checked}</small></div>
+ <div class="metric"><small>着順不明</small><strong>${unknown}</strong><small>レース</small></div>
+ <div class="metric"><small>評価不能</small><strong>${insufficient}</strong><small>レース</small></div>
+ <p class="status">※成績データが不足した馬はランキングに含めず、評価不能として区別しています。未来情報の混入がないことは未確認です。</p>
  `;
 }
-
 document.getElementById("run").addEventListener("click",run);
 load();
 </script>
