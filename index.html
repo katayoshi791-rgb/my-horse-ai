@@ -4,181 +4,259 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
 <title>MY HORSE AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
-header{padding:25px 20px 20px;background:#182438}
-h1{margin:0;font-size:25px;letter-spacing:1px}
-.sub{color:#9baac0;font-size:12px;margin-top:6px}
-main{padding:18px;max-width:650px;margin:auto}
-.card{background:#1c293d;border:1px solid #304057;border-radius:15px;padding:16px;margin-bottom:16px}
-h2{font-size:16px;margin:0 0 14px}
-label{display:block;color:#b8c5d8;font-size:12px;margin:12px 0 5px}
-input{width:100%;padding:12px;border-radius:9px;border:1px solid #40516b;background:#101a2a;color:white;font-size:16px}
-button{border:0;border-radius:10px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
-.primary{background:#55d6a0;color:#10251d;width:100%;margin-top:15px}
-.secondary{background:#30435e;color:white;width:100%;margin-top:9px}
-.horse{border:1px solid #40516b;border-radius:12px;padding:13px;margin-top:12px}
-.horse-head{display:flex;gap:8px;align-items:center}
-.horse-head input{flex:1;min-width:0}
-.remove{background:#713e4a;color:white;padding:10px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
-.fields input{padding:9px}
-small{color:#9baac0;font-size:11px}
-.result{display:none}
-.pick{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #34445a}
-.mark{font-size:22px;font-weight:bold;width:35px}
-.horse-name{font-weight:bold;flex:1}
-.score{font-size:19px;font-weight:bold;color:#55d6a0}
-.rank{color:#9baac0;font-size:12px;margin-top:5px}
-.note{font-size:11px;color:#9baac0;line-height:1.7}
+body{
+  margin:0;background:#101827;color:#f1f5f9;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+header{padding:22px 18px;background:#17243a}
+h1{margin:0;font-size:23px}
+.sub{color:#9eacc0;font-size:12px;margin-top:6px}
+main{padding:16px;max-width:650px;margin:auto}
+.panel{
+  background:#1b293e;border:1px solid #34445c;
+  border-radius:14px;padding:16px;margin-bottom:15px
+}
+label{display:block;color:#aab8ca;font-size:12px;margin-bottom:7px}
+select,button{
+  width:100%;padding:13px;border-radius:9px;
+  border:1px solid #52647d;background:#26374f;
+  color:white;font-size:15px
+}
+button{background:#2877d8;border:0;font-weight:bold;margin-top:12px}
+.status{font-size:13px;color:#aab8ca}
+.horse{
+  background:#26364d;border-radius:10px;
+  padding:13px;margin-top:10px
+}
+.horse-top{display:flex;justify-content:space-between;gap:8px}
+.horse-name{font-weight:bold;font-size:16px}
+.score{color:#7fc5ff;font-weight:bold}
+.detail{font-size:12px;color:#aab8ca;margin-top:7px;line-height:1.7}
+.mark{font-size:19px;margin-right:5px}
+footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <header>
-<h1>🐎 MY HORSE AI</h1>
-<div class="sub">FREE HORSE RACING PREDICTION</div>
+  <h1>🏇 MY HORSE AI</h1>
+  <div class="sub">中央・地方競馬対応 予想システム</div>
 </header>
+
 <main>
-<div class="card">
-<h2>レース情報</h2>
-<label>レース名</label>
-<input id="race" placeholder="例：有馬記念">
-<label>開催日</label>
-<input id="date" type="date">
-</div>
+  <section class="panel">
+    <div class="status" id="status">データを読み込んでいます...</div>
+  </section>
 
-<div class="card">
-<h2>出走馬データ</h2>
-<div class="note">各項目を0点から満点の範囲で入力。合計100点で評価するよ。</div>
-<div id="horses"></div>
-<button class="secondary" onclick="addHorse()">＋ 馬を追加する</button>
-<button class="secondary" onclick="sample()">サンプルデータを入れる</button>
-<button class="primary" onclick="predict()">予想を計算する</button>
-</div>
+  <section class="panel">
+    <label>競馬場</label>
+    <select id="track"></select>
+    <label style="margin-top:14px">レース</label>
+    <select id="race"></select>
+    <button id="predict">このレースを予想する</button>
+  </section>
 
-<div class="card result" id="result">
-<h2>🏆 AI予想結果</h2>
-<div id="raceTitle" class="note"></div>
-<div id="picks"></div>
-<h2 style="margin-top:22px">予想着順</h2>
-<div id="ranking"></div>
-</div>
+  <section class="panel">
+    <h3>📊 レース情報</h3>
+    <div id="raceInfo" class="detail">レースを選択してください</div>
+  </section>
 
-<div class="card">
-<h2>評価基準</h2>
-<div class="note">
-近走成績：30点<br>
-距離適性：20点<br>
-コース適性：15点<br>
-上がり3F：15点<br>
-騎手評価：10点<br>
-展開適性：10点<br><br>
-※現段階の仮配点。実際の過去レースデータで検証・調整していくよ。
-</div>
-</div>
+  <section class="panel">
+    <h3>🏆 AI予想ランキング</h3>
+    <div id="results" class="status">レースを選択してください</div>
+  </section>
+
+  <footer>
+    MY HORSE AI / 試験運用版<br>
+    スコアは暫定評価であり、的中を保証するものではありません。
+  </footer>
 </main>
 
 <script>
-const fields=[
-["recent","近走成績",30],
-["distance","距離適性",20],
-["course","コース適性",15],
-["last3f","上がり3F",15],
-["jockey","騎手評価",10],
-["pace","展開適性",10]
-];
+let races = [];
+let selectedRaces = [];
 
-function addHorse(name=""){
- const box=document.createElement("div");
- box.className="horse";
- box.innerHTML=`
- <div class="horse-head">
- <input class="horseName" placeholder="馬名" value="${escapeText(name)}">
- <button class="remove" onclick="this.closest('.horse').remove()">削除</button>
- </div>
- <div class="fields">
- ${fields.map(([id,title,max])=>`
- <div>
- <label>${title}（${max}点満点）</label>
- <input type="number" class="${id}" min="0" max="${max}" value="0">
- </div>`).join("")}
- </div>`;
- document.getElementById("horses").appendChild(box);
+const trackSelect = document.getElementById("track");
+const raceSelect = document.getElementById("race");
+
+function value(obj, keys) {
+  for (const key of keys) {
+    if (obj && obj[key] !== undefined &&
+        obj[key] !== null && obj[key] !== "") {
+      return obj[key];
+    }
+  }
+  return "";
 }
 
-function escapeText(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function text(obj, keys) {
+  return String(value(obj, keys));
 }
 
-function sample(){
- document.getElementById("horses").innerHTML="";
- const examples=[
- ["サンプルホースA",[25,18,13,13,8,8]],
- ["サンプルホースB",[22,19,14,12,9,7]],
- ["サンプルホースC",[24,15,12,14,7,8]],
- ["サンプルホースD",[18,17,11,10,8,9]]
- ];
- examples.forEach(([name,values])=>{
- addHorse(name);
- const box=document.querySelectorAll(".horse");
- fields.forEach(([id],i)=>{
- box[box.length-1].querySelector("."+id).value=values[i];
- });
- });
+async function loadData() {
+  const status = document.getElementById("status");
+
+  try {
+    const response = await fetch("./data.json?t=" + Date.now());
+
+    if (!response.ok) throw new Error("data.jsonを取得できません");
+
+    const data = await response.json();
+    races = Array.isArray(data.races) ? data.races : [];
+
+    status.textContent =
+      "データ更新：" + (data.updated_at || "不明") +
+      " / 登録レース：" + races.length + "件";
+
+    if (!races.length) {
+      status.textContent += "（レースデータがありません）";
+      return;
+    }
+
+    const tracks = [...new Set(races.map(r =>
+      r.track || "競馬場不明"
+    ))];
+
+    trackSelect.innerHTML = tracks.map(t =>
+      `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`
+    ).join("");
+
+    trackSelect.addEventListener("change", updateRaceList);
+    raceSelect.addEventListener("change", showRace);
+    document.getElementById("predict").addEventListener("click", predict);
+
+    updateRaceList();
+
+  } catch (error) {
+    status.textContent = "読み込みエラー：" + error.message;
+  }
 }
 
-function predict(){
- const horses=[...document.querySelectorAll(".horse")].map(box=>{
- const name=box.querySelector(".horseName").value.trim();
- const scores=fields.map(([id])=>Number(box.querySelector("."+id).value)||0);
- const score=scores.reduce((a,b)=>a+b,0);
- return {name,score,scores};
- }).filter(h=>h.name);
-
- if(horses.length<2){
- alert("馬名を2頭以上入力してね。");
- return;
- }
- if(horses.some(h=>h.scores.some((v,i)=>v<0||v>fields[i][2]))){
- alert("評価点が満点を超えている項目があるよ。");
- return;
- }
-
- horses.sort((a,b)=>b.score-a.score);
- const marks=["◎","○","▲","☆"];
- const labels=["本命","対抗","単穴","穴馬"];
- document.getElementById("raceTitle").textContent=
- (document.getElementById("race").value||"レース名未設定")+
- " ／ "+(document.getElementById("date").value||"日付未設定");
-
- document.getElementById("picks").innerHTML=
- horses.slice(0,4).map((h,i)=>`
- <div class="pick">
- <div class="mark">${marks[i]}</div>
- <div class="horse-name">${escapeText(h.name)}<div class="rank">${labels[i]}</div></div>
- <div class="score">${h.score}<small>点</small></div>
- </div>`).join("");
-
- document.getElementById("ranking").innerHTML=
- horses.map((h,i)=>`
- <div class="pick">
- <div class="mark">${i+1}位</div>
- <div class="horse-name">${escapeText(h.name)}</div>
- <div class="score">${h.score}<small>点</small></div>
- </div>`).join("");
-
- document.getElementById("result").style.display="block";
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
-addHorse();
-addHorse();
-addHorse();
+function updateRaceList() {
+  const track = trackSelect.value;
+  selectedRaces = races.filter(r => r.track === track);
+
+  raceSelect.innerHTML = selectedRaces.map((r,i) => {
+    const number = r.race_number || (i+1);
+    const info = r.race_info || {};
+    const name = value(info, ["レース名","競走名","競走名称"]);
+    return `<option value="${i}">${escapeHtml(number)}R ${escapeHtml(name)}</option>`;
+  }).join("");
+
+  showRace();
+}
+
+function currentRace() {
+  return selectedRaces[Number(raceSelect.value)] || null;
+}
+
+function showRace() {
+  const r = currentRace();
+  if (!r) return;
+
+  const info = r.race_info || {};
+  document.getElementById("raceInfo").innerHTML =
+    "開催日：" + escapeHtml(r.date || "-") + "<br>" +
+    "競馬場：" + escapeHtml(r.track || "-") + "<br>" +
+    "レース：" + escapeHtml(r.race_number || "-") + "R<br>" +
+    "出走頭数：" + (r.horses || []).length + "頭<br>" +
+    "距離：" + escapeHtml(value(info, ["距離","競走距離"]) || "-") + "<br>" +
+    "馬場：" + escapeHtml(value(info, ["馬場状態","馬場"]) || "-");
+
+  document.getElementById("results").textContent =
+    "「このレースを予想する」を押してください。";
+}
+
+function numberFrom(v) {
+  const n = Number(String(v).replace(/[^\d.-]/g,""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function scoreHorse(h) {
+  let score = 0;
+
+  const weight = numberFrom(value(h, ["負担重量","斤量"]));
+  const horseWeight = numberFrom(value(h, ["馬体重"]));
+  const jockey = text(h, ["騎手名","騎手"]);
+  const record = text(h, ["全成績"]);
+  const trackRecord = text(h, ["当競馬場成績"]);
+  const distanceRecord = text(h, ["うち当距離成績"]);
+
+  // 成績欄に含まれる勝利数などを暫定評価
+  const nums = record.match(/\d+/g) || [];
+  if (nums.length >= 2) {
+    const starts = Number(nums[0]);
+    const wins = Number(nums[1]);
+    if (starts > 0) score += Math.min(30, wins / starts * 100);
+  }
+
+  if (trackRecord && !/0-0-0-0/.test(trackRecord)) score += 5;
+  if (distanceRecord && !/0-0-0-0/.test(distanceRecord)) score += 5;
+  if (jockey) score += 3;
+  if (weight > 0 && weight <= 57) score += 2;
+  if (horseWeight >= 350 && horseWeight <= 600) score += 2;
+
+  return Math.round(score * 10) / 10;
+}
+
+function predict() {
+  const r = currentRace();
+  if (!r) return;
+
+  const horses = (r.horses || []).map(h => ({
+    data: h,
+    score: scoreHorse(h),
+    name: text(h, ["馬名","競走馬名","馬名称"]) || "馬名不明",
+    number: text(h, ["馬番","馬番号"]) || "-"
+  }));
+
+  horses.sort((a,b) => b.score - a.score);
+
+  const marks = ["◎","○","▲","☆"];
+  const labels = ["本命","対抗","単穴","穴馬"];
+
+  document.getElementById("results").innerHTML = "";
+
+  if (!horses.length) {
+    document.getElementById("results").textContent =
+      "出走馬データがありません。";
+    return;
+  }
+
+  horses.forEach((h,i) => {
+    const div = document.createElement("div");
+    div.className = "horse";
+
+    const mark = marks[i] || "";
+    const label = labels[i] || "評価";
+
+    div.innerHTML =
+      `<div class="horse-top">
+        <div class="horse-name">
+          ${mark ? `<span class="mark">${mark}</span>` : ""}
+          ${escapeHtml(h.name)}
+        </div>
+        <div class="score">${h.score}点</div>
+      </div>
+      <div class="detail">
+        馬番：${escapeHtml(h.number)} /
+        ${mark ? label : "ランキング " + (i+1) + "位"}
+      </div>`;
+
+    document.getElementById("results").appendChild(div);
+  });
+}
+
+loadData();
 </script>
 </body>
 </html>
