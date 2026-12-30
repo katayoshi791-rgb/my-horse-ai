@@ -4,18 +4,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pdf2image import convert_from_path
+from PIL import ImageOps, ImageEnhance, ImageFilter
 import pytesseract
 
 DATA_DIR = Path("jra_data")
 OUTPUT_FILE = Path("jra_data.json")
 TEXT_FILE = Path("jra_extracted.txt")
 
-DPI = 300
+DPI = 400
 LANGUAGE = "jpn"
 
 
 def find_pdf():
-    for path in DATA_DIR.iterdir():
+    if not DATA_DIR.exists():
+        raise FileNotFoundError("jra_dataフォルダがありません。")
+
+    for path in sorted(DATA_DIR.iterdir()):
         if not path.is_file():
             continue
 
@@ -23,37 +27,79 @@ def find_pdf():
             if f.read(5) == b"%PDF-":
                 return path
 
-    return None
+    raise FileNotFoundError(
+        "jra_dataフォルダにPDFが見つかりません。"
+    )
+
+
+def preprocess_image(image):
+    image = ImageOps.grayscale(image)
+
+    image = ImageEnhance.Contrast(image).enhance(2.0)
+
+    image = ImageEnhance.Sharpness(image).enhance(2.0)
+
+    image = image.filter(
+        ImageFilter.UnsharpMask(
+            radius=2,
+            percent=150,
+            threshold=3
+        )
+    )
+
+    image = image.point(
+        lambda pixel: 255 if pixel > 175 else 0
+    )
+
+    return image
+
+
+def split_page(image):
+    width, height = image.size
+
+    left = image.crop(
+        (0, 0, width // 2, height)
+    )
+
+    right = image.crop(
+        (width // 2, 0, width, height)
+    )
+
+    return left, right
+
+
+def run_ocr(image, config):
+    return pytesseract.image_to_string(
+        image,
+        lang=LANGUAGE,
+        config=config
+    )
 
 
 def read_region(image, region_name):
-    width, height = image.size
+    processed = preprocess_image(image)
 
-    if region_name == "left":
-        cropped = image.crop(
-            (0, 0, width // 2, height)
-        )
-    else:
-        cropped = image.crop(
-            (width // 2, 0, width, height)
-        )
-
-    text = pytesseract.image_to_string(
-        cropped,
-        lang=LANGUAGE,
-        config="--psm 6"
+    normal_text = run_ocr(
+        image,
+        "--psm 6"
     )
 
-    return text
+    enhanced_text = run_ocr(
+        processed,
+        "--psm 6"
+    )
+
+    return {
+        "region": region_name,
+        "normal_text": normal_text,
+        "enhanced_text": enhanced_text
+    }
 
 
 def create_jra_data():
     pdf_path = find_pdf()
 
-    if pdf_path is None:
-        raise FileNotFoundError(
-            "jra_dataフォルダにPDFが見つかりません。"
-        )
+    print("読み込みPDF:", pdf_path.name)
 
     images = convert_from_path(
         str(pdf_path),
@@ -68,24 +114,36 @@ def create_jra_data():
             f"ページ処理中: {page_number}/{len(images)}"
         )
 
-        left_text = read_region(image, "left")
-        right_text = read_region(image, "right")
+        left_image, right_image = split_page(image)
+
+        left_result = read_region(
+            left_image,
+            "left"
+        )
+
+        right_result = read_region(
+            right_image,
+            "right"
+        )
 
         pages.append({
             "page": page_number,
-            "left_text": left_text,
-            "right_text": right_text
+            "left": left_result,
+            "right": right_result
         })
 
-        text_parts.append(
-            f"\n===== PAGE {page_number} LEFT =====\n"
-            f"{left_text}"
-        )
+        for result in [left_result, right_result]:
+            text_parts.append(
+                f"\n===== PAGE {page_number} "
+                f"{result['region'].upper()} NORMAL =====\n"
+                f"{result['normal_text']}"
+            )
 
-        text_parts.append(
-            f"\n===== PAGE {page_number} RIGHT =====\n"
-            f"{right_text}"
-        )
+            text_parts.append(
+                f"\n===== PAGE {page_number} "
+                f"{result['region'].upper()} ENHANCED =====\n"
+                f"{result['enhanced_text']}"
+            )
 
     extracted_text = "\n".join(text_parts)
 
@@ -100,13 +158,13 @@ def create_jra_data():
         ).isoformat(),
         "source": "JRA PDF OCR",
         "source_file": pdf_path.name,
-        "status": "split_ocr_completed",
+        "status": "enhanced_ocr_completed",
         "page_count": len(images),
         "race_count": 0,
         "races": [],
         "extracted_pages": pages,
         "message": (
-            "PDFを左右に分割してOCRしました。"
+            "左右分割・白黒強調OCRが完了しました。"
             "レース情報の構造化は未完了です。"
         )
     }
@@ -120,10 +178,9 @@ def create_jra_data():
         encoding="utf-8"
     )
 
-    print("PDF:", pdf_path.name)
     print("ページ数:", len(images))
     print("抽出文字数:", len(extracted_text))
-    print("左右分割OCRが完了しました。")
+    print("OCR処理が完了しました。")
 
 
 if __name__ == "__main__":
