@@ -1,14 +1,9 @@
 {
-  "updated_at": "2026-12-30T09:46:42.478709+00:00",
+  "updated_at": "2026-12-30T09:59:14.626524+00:00",
   "sources": {
-    "JRA": {
-      "status": "not_connected",
-      "message": "公式データ取得方法の確認待ち"
-    },
-    "NAR": {
-      "status": "not_connected",
-      "message": "公式CSV取得方法の確認待ち"
-    }
+    "JRA": "準備中",
+    "NAR": "CSVデータ待ち"
   },
+  "race_count": 0,
   "races": []
 }
