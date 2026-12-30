@@ -1,4 +1,5 @@
-name: Audit Sample
+
+name: Data Audit
 
 on:
   workflow_dispatch:
@@ -11,36 +12,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.11"
 
-      - name: Install PDF library
-        run: pip install pdfplumber
+      - name: Install OCR libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn poppler-utils
+          pip install pytesseract pdf2image
 
-      - name: Extract JRA PDF
+      - name: Run JRA OCR
         run: python jra_data.py
 
-      - name: Create coverage report
+      - name: Run NAR coverage audit
         run: python audit_sample.py
 
-      - name: Run factor comparison
+      - name: Run factor test
         run: python factor_test.py
 
-      - name: Run combination comparison
+      - name: Run combination test
         run: python combo_test.py
 
-      - name: Run time-based validation
+      - name: Run time-based test
         run: python time_test.py
 
-      - name: Save reports
+      - name: Commit generated reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add coverage_report.csv factor_test.csv combo_test.csv time_test.csv jra_data.json jra_extracted.txt
-          git commit -m "Add JRA PDF extraction and reports" || echo "No changes"
+          git add jra_data.json jra_extracted.txt coverage_report.csv
+          git add -f *.csv
+          git add -f *.json
+          git diff --cached --quiet || git commit -m "Update racing data audit"
           git push
