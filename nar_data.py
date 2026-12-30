@@ -1,73 +1,118 @@
 
 import csv
-import io
 import json
-import zipfile
 from pathlib import Path
 from datetime import datetime, timezone
-from urllib.request import urlopen, Request
 
 DATA_DIR = Path("nar_data")
-DATA_DIR.mkdir(exist_ok=True)
+OUTPUT_FILE = Path("nar_data.json")
 
-def read_nar_zip(zip_path):
-    """公式ZIP内のCSVを読み込む"""
-    results = []
 
-    with zipfile.ZipFile(zip_path) as archive:
-        for filename in archive.namelist():
-            if not filename.lower().endswith(".csv"):
-                continue
+def read_csv_file(path):
+    """CSVを文字コードを判定しながら読み込む"""
+    for encoding in ("utf-8-sig", "cp932", "utf-8"):
+        try:
+            with open(path, "r", encoding=encoding, newline="") as f:
+                return list(csv.DictReader(f))
+        except UnicodeDecodeError:
+            continue
 
-            raw = archive.read(filename)
+    raise ValueError(f"文字コードを判定できません: {path.name}")
 
-            for encoding in ("cp932", "utf-8-sig", "utf-8"):
-                try:
-                    content = raw.decode(encoding)
-                    break
-                except UnicodeDecodeError:
-                    continue
-            else:
-                continue
 
-            reader = csv.DictReader(io.StringIO(content))
-            for row in reader:
-                results.append(row)
-
-    return results
+def race_key(row):
+    """競馬場・日付・レース番号でレースを識別"""
+    return (
+        row.get("競馬場", "").strip(),
+        row.get("競走年月日", "").strip(),
+        row.get("レース番号", "").strip()
+    )
 
 
 def main():
-    files = list(DATA_DIR.glob("*.zip"))
+    print("地方競馬CSVの読み込みを開始します")
+
+    files = list(DATA_DIR.glob("*.csv"))
 
     if not files:
-        print("公式CSV ZIPがまだありません。")
-        print("ZIPを nar_data フォルダに入れてください。")
+        print("CSVファイルが見つかりません")
         return
+
+    horses = {}
+    race_infos = {}
+    paybacks = {}
+
+    for file in files:
+        name = file.stem.lower()
+
+        try:
+            rows = read_csv_file(file)
+        except Exception as error:
+            print(f"読み込み失敗: {file.name}: {error}")
+            continue
+
+        print(f"{file.name}: {len(rows)}件")
+
+        if "horselist" in name:
+            for row in rows:
+                key = race_key(row)
+                if not all(key):
+                    continue
+                horses.setdefault(key, []).append(row)
+
+        elif "racelist" in name:
+            for row in rows:
+                key = race_key(row)
+                if not all(key):
+                    continue
+                race_infos[key] = row
+
+        elif "payback" in name:
+            for row in rows:
+                key = race_key(row)
+                if not all(key):
+                    continue
+                paybacks[key] = row
+
+    all_keys = set(horses) | set(race_infos) | set(paybacks)
 
     races = []
 
-    for file in files:
-        try:
-            races.extend(read_nar_zip(file))
-        except Exception as error:
-            print(f"読み込み失敗: {file.name}: {error}")
+    for key in sorted(all_keys):
+        track, date, number = key
 
-    output = {
+        races.append({
+            "race_id": f"{date}_{track}_{number}",
+            "source": "NAR",
+            "track": track,
+            "date": date,
+            "race_number": number,
+            "race_info": race_infos.get(key, {}),
+            "horses": horses.get(key, []),
+            "payback": paybacks.get(key, {})
+        })
+
+    result = {
         "updated_at": datetime.now(
             timezone.utc
         ).isoformat(),
         "source": "NAR official CSV",
         "race_count": len(races),
+        "horse_count": sum(
+            len(race["horses"]) for race in races
+        ),
         "races": races
     }
 
-    Path("nar_data.json").write_text(
-        json.dumps(output, ensure_ascii=False, indent=2),
+    OUTPUT_FILE.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
 
-    print(f"地方競馬データ {len(races)}件を保存しました。")
+    print("読み込み完了！")
+    print(f"レース数: {len(races)}")
+    print(f"出走馬データ数: {result['horse_count']}")
+    print("nar_data.json を保存しました")
 
 
 if __name__ == "__main__":
