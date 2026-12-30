@@ -17,15 +17,13 @@ main{max-width:650px;margin:auto;padding:15px}
 .metric strong{font-size:26px;color:#7fc5ff}
 .metric small{display:block;color:#aab8ca}
 button{width:100%;padding:14px;border:0;border-radius:9px;background:#2877d8;color:white;font-size:15px;font-weight:bold}
-table{width:100%;font-size:12px;border-collapse:collapse;margin-top:10px}
-td,th{padding:8px 4px;border-bottom:1px solid #40516a;text-align:left}
 footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <header>
 <h1>📊 AI予想検証</h1>
-<div class="status">MY HORSE AI / BACKTEST 2.0</div>
+<div class="status">MY HORSE AI / BACKTEST 3.0</div>
 </header>
 <main>
 <section class="panel">
@@ -40,10 +38,10 @@ footer{text-align:center;color:#75849a;font-size:11px;padding:20px}
 <section class="panel">
 <h3>検証上の注意</h3>
 <div class="status">
-この検証は暫定評価です。CSVの通算成績が各レースの予測時点の値であることを全件確認できていないため、未来情報の混入を完全には排除できません。的中率の正式な評価には使用しません。
+予想には通算成績などの事前情報のみを使用します。着順などの結果情報は答え合わせにのみ使用します。ただし、データの時点整合性や欠損状況は別途監査が必要です。
 </div>
 </section>
-<footer>MY HORSE AI / BACKTEST 2.0</footer>
+<footer>MY HORSE AI / BACKTEST 3.0</footer>
 </main>
 <script>
 let races=[];
@@ -105,10 +103,7 @@ function score(h,race){
   total+=v*w;
   weight+=w;
  }
- return {
-  score:weight?total/weight:null,
-  weight
- };
+ return {score:weight?total/weight:null,weight};
 }
 
 function finish(h){
@@ -119,28 +114,28 @@ function finish(h){
 }
 
 function excluded(h){
- return /取消|除外|中止/.test(
+ return /取消|除外/.test(
   get(h,"着差")+get(h,"状態")+get(h,"出走状態")
  );
 }
 
 function run(){
  let checked=0,unknown=0,insufficient=0;
- let win=0,place=0,groupPlace=0;
- let topFourWin=0;
+ let win=0,place=0,groupPlace=0,topFourWin=0;
+ let partial=0;
 
  for(const race of races){
   const all=Array.isArray(race.horses)?race.horses:[];
   const starters=all.filter(h=>!excluded(h));
-  const results=starters.map(finish);
-  if(!starters.length||!results.some(x=>x!==null)){
+
+  if(!starters.length){
    unknown++;
    continue;
   }
 
   const ranked=starters.map(h=>{
    const s=score(h,race);
-   return {h,score:s.score,weight:s.weight,finish:finish(h)};
+   return {score:s.score,weight:s.weight,finish:finish(h)};
   }).sort((a,b)=>{
    if(a.score===null&&b.score===null)return 0;
    if(a.score===null)return 1;
@@ -149,18 +144,23 @@ function run(){
   });
 
   const usable=ranked.filter(x=>x.score!==null);
+
   if(!usable.length){
    insufficient++;
    continue;
   }
 
   const first=usable[0];
+
   if(first.finish===null){
    unknown++;
    continue;
   }
 
   checked++;
+
+  if(usable.some(x=>x.finish===null))partial++;
+
   if(first.finish===1)win++;
   if(first.finish<=3)place++;
 
@@ -170,15 +170,17 @@ function run(){
  }
 
  const pct=(n,d)=>d?(n/d*100).toFixed(1)+"%":"算出不可";
+
  document.getElementById("results").innerHTML=`
  <div class="metric"><small>検証できたレース</small><strong>${checked}</strong><small>レース</small></div>
  <div class="metric"><small>◎本命馬の1着率</small><strong>${pct(win,checked)}</strong><small>${win}/${checked}</small></div>
  <div class="metric"><small>◎本命馬の3着以内率</small><strong>${pct(place,checked)}</strong><small>${place}/${checked}</small></div>
  <div class="metric"><small>◎○▲☆の3着以内率</small><strong>${pct(groupPlace,checked)}</strong><small>${groupPlace}/${checked}</small></div>
  <div class="metric"><small>◎○▲☆の1着的中率</small><strong>${pct(topFourWin,checked)}</strong><small>${topFourWin}/${checked}</small></div>
- <div class="metric"><small>着順不明</small><strong>${unknown}</strong><small>レース</small></div>
+ <div class="metric"><small>着順不明・本命結果不明</small><strong>${unknown}</strong><small>レース</small></div>
  <div class="metric"><small>評価不能</small><strong>${insufficient}</strong><small>レース</small></div>
- <p class="status">※成績データが不足した馬はランキングに含めず、評価不能として区別しています。未来情報の混入がないことは未確認です。</p>
+ <div class="metric"><small>一部着順不明</small><strong>${partial}</strong><small>レース</small></div>
+ <p class="status">※出走取消・競走除外のみ除外し、競走中止は出走馬として扱います。評価可能な馬だけで順位を決めます。一部着順不明のレースは別途確認が必要です。</p>
  `;
 }
 document.getElementById("run").addEventListener("click",run);
