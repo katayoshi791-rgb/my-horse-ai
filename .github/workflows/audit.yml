@@ -19,6 +19,12 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Install PDF library
+        run: pip install pdfplumber
+
+      - name: Extract JRA PDF
+        run: python jra_data.py
+
       - name: Create coverage report
         run: python audit_sample.py
 
@@ -31,10 +37,10 @@ jobs:
       - name: Run time-based validation
         run: python time_test.py
 
-      - name: Save CSV to repository
+      - name: Save reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add coverage_report.csv factor_test.csv combo_test.csv time_test.csv
-          git commit -m "Add time validation report" || echo "No changes"
+          git add coverage_report.csv factor_test.csv combo_test.csv time_test.csv jra_data.json jra_extracted.txt
+          git commit -m "Add JRA PDF extraction and reports" || echo "No changes"
           git push
