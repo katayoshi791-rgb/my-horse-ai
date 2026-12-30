@@ -5,7 +5,8 @@ from pathlib import Path
 from collections import defaultdict
 
 SOURCE = Path("data.json")
-OUTPUT = Path("audit_sample.csv")
+OUTPUT = Path("audit_repeat.csv")
+
 
 def main():
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
