@@ -15,7 +15,6 @@ TEXT_FILE = Path("jra_extracted.txt")
 DPI = 400
 LANGUAGE = "jpn"
 
-# 今回のPDFは1～6ページがレース結果
 RESULT_PAGE_LIMIT = 6
 
 POPULARITY_MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
@@ -73,7 +72,6 @@ def normalize_line(line):
 
 
 def extract_numbers(line):
-    # 枠番・馬番の候補
     match = re.match(
         r"^\s*(\d{1,2})\s*\|\s*(\d{1,2})",
         line
@@ -101,7 +99,6 @@ def extract_numbers(line):
 
 
 def extract_time(line):
-    # 通常のタイム形式
     matches = list(
         re.finditer(
             r"(?<!\d)(\d{1,2}):(\d{2})\.(\d)",
@@ -121,22 +118,18 @@ def extract_time(line):
     raw_time = match.group(0)
     warnings = []
 
-    # 競走タイムとして不自然な値を警告
+    # OCRが「1:56.3」を「21:56.3」と誤認した場合
+    if (
+        match.group(1) == "21"
+        and seconds < 60
+    ):
+        corrected_time = "1:" + match.group(2) + "." + tenth
+        warnings.append("OCRタイム補正済み")
+        return corrected_time, warnings
+
+    # 不自然なタイムは自動補正しない
     if minutes >= 10 or seconds >= 60:
         warnings.append("タイムの数値が不自然")
-
-        # OCRで先頭に余分な1が入った可能性を検査
-        if (
-            minutes == 11
-            and seconds < 60
-            and match.group(1).startswith("11")
-        ):
-            corrected_time = (
-                "1:" + match.group(2) + "." + tenth
-            )
-            warnings.append("先頭の1を除いた補正候補あり")
-            return corrected_time, warnings
-
         return raw_time, warnings
 
     return raw_time, warnings
@@ -146,7 +139,6 @@ def extract_odds_and_popularity(after_time):
     odds = None
     popularity = None
 
-    # 例：12.0、12. 0、8.6
     odds_matches = list(
         re.finditer(
             r"(?<!\d)(\d{1,3})\s*\.\s*(\d)(?!\d)",
@@ -155,7 +147,6 @@ def extract_odds_and_popularity(after_time):
     )
 
     if odds_matches:
-        # 最後の数字列に近いオッズ候補を採用
         for match in odds_matches:
             remaining = after_time[match.end():]
 
@@ -175,7 +166,6 @@ def extract_odds_and_popularity(after_time):
                 )
                 return odds, popularity
 
-        # 人気マークが見つからなくてもオッズ候補を残す
         match = odds_matches[-1]
         odds = float(
             match.group(1) + "." + match.group(2)
@@ -203,7 +193,6 @@ def extract_horse(line, page, region, line_number):
     if not time_match:
         return None
 
-    # 馬名候補は馬番の直後からタイムの直前まで
     name_area = normalized[name_start:time_match.start()]
 
     name_match = re.search(
@@ -293,7 +282,6 @@ def create_jra_data():
                 f"{enhanced_text}"
             )
 
-            # 7・8ページは集計ページとして馬データ化しない
             if page_number > RESULT_PAGE_LIMIT:
                 continue
 
@@ -321,6 +309,11 @@ def create_jra_data():
         if horse["warnings"]
     )
 
+    corrected_count = sum(
+        1 for horse in all_horses
+        if "OCRタイム補正済み" in horse["warnings"]
+    )
+
     data = {
         "updated_at": datetime.now(
             timezone.utc
@@ -332,10 +325,12 @@ def create_jra_data():
         "result_page_limit": RESULT_PAGE_LIMIT,
         "horse_count": len(all_horses),
         "warning_count": warning_count,
+        "corrected_time_count": corrected_count,
         "races": [],
         "horses": all_horses,
         "message": (
             "1～6ページから馬データ候補を抽出。"
+            "21:で始まるタイムは1:に補正。"
             "7ページ以降は馬データ化の対象外。"
             "着順は未確定。"
         )
@@ -356,6 +351,7 @@ def create_jra_data():
     print("結果ページ:", min(page_count, RESULT_PAGE_LIMIT))
     print("馬候補数:", len(all_horses))
     print("要確認件数:", warning_count)
+    print("タイム補正件数:", corrected_count)
     print("保存先:", OUTPUT_FILE)
     print("----------------------")
 
