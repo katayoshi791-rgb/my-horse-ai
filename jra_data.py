@@ -1,359 +1,398 @@
 
 import json
 import re
-from datetime import datetime, timezone
 from pathlib import Path
+from datetime import datetime, timezone
 
-from pdf2image import convert_from_path
-from PIL import ImageOps, ImageEnhance, ImageFilter
 import pytesseract
+from pdf2image import convert_from_path
+
+
+# =========================
+# 設定
+# =========================
 
 DATA_DIR = Path("jra_data")
 OUTPUT_FILE = Path("jra_data.json")
-TEXT_FILE = Path("jra_extracted.txt")
+TEXT_DIR = DATA_DIR / "ocr_text"
 
 DPI = 400
-LANGUAGE = "jpn"
+OCR_LANGUAGE = "jpn"
 
+# 今回のPDFは全8ページ中、1～6ページがレース結果
 RESULT_PAGE_LIMIT = 6
 
-POPULARITY_MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 
+# =========================
+# PDFを探す
+# =========================
 
-def find_pdf():
-    for path in sorted(DATA_DIR.iterdir()):
+def find_pdf_files():
+    files = []
+
+    if not DATA_DIR.exists():
+        return files
+
+    for path in DATA_DIR.iterdir():
         if not path.is_file():
             continue
 
-        with path.open("rb") as f:
-            if f.read(5) == b"%PDF-":
-                return path
+        try:
+            with open(path, "rb") as f:
+                if f.read(5) == b"%PDF-":
+                    files.append(path)
+        except Exception:
+            pass
 
-    raise FileNotFoundError("PDFが見つかりません")
-
-
-def preprocess_image(image):
-    image = ImageOps.grayscale(image)
-    image = ImageEnhance.Contrast(image).enhance(2.0)
-    image = ImageEnhance.Sharpness(image).enhance(2.0)
-    image = image.filter(
-        ImageFilter.UnsharpMask(
-            radius=2,
-            percent=150,
-            threshold=3
-        )
-    )
-    return image.point(
-        lambda pixel: 255 if pixel > 175 else 0
-    )
+    return sorted(files)
 
 
-def split_page(image):
-    width, height = image.size
+# =========================
+# OCR
+# =========================
 
-    return (
-        image.crop((0, 0, width // 2, height)),
-        image.crop((width // 2, 0, width, height))
-    )
-
-
-def run_ocr(image):
+def ocr_image(image):
     return pytesseract.image_to_string(
         image,
-        lang=LANGUAGE,
+        lang=OCR_LANGUAGE,
         config="--psm 6"
     )
 
 
-def normalize_line(line):
-    line = line.replace("｜", "|")
-    line = line.replace("Ｏ", "0")
-    return line.strip()
+def get_page_regions(page):
+    width, height = page.size
 
+    left = page.crop((0, 0, width // 2, height))
+    right = page.crop((width // 2, 0, width, height))
+
+    return {
+        "left": left,
+        "right": right
+    }
+
+
+# =========================
+# 馬番・枠番の抽出
+# =========================
 
 def extract_numbers(line):
-    match = re.match(
-        r"^\s*(\d{1,2})\s*\|\s*(\d{1,2})",
+    patterns = [
+        r"^\s*(\d{1,2})\s*[|｜Il!\]\[]\s*(\d{1,2})",
+        r"^\s*(\d)(\d{1,2})\s+"
+    ]
+
+    for pattern in patterns:
+        match = re.search(pattern, line)
+
+        if match:
+            frame = int(match.group(1))
+            horse = int(match.group(2))
+
+            if 1 <= frame <= 8 and 1 <= horse <= 18:
+                return frame, horse
+
+    return None, None
+
+
+# =========================
+# タイムの抽出
+# =========================
+
+def extract_time(line):
+    corrected = False
+
+    match = re.search(
+        r"(?<!\d)(\d{1,2}):(\d{2}\.\d)",
         line
     )
 
     if not match:
-        match = re.match(
-            r"^\s*(\d)(\d{1,2})\s+",
-            line
-        )
+        return None, corrected
 
-    if not match:
-        return None
+    value = match.group(0)
 
-    frame = int(match.group(1))
-    horse = int(match.group(2))
+    # OCRで 1:56.3 が 21:56.3 と読まれるケース
+    if value.startswith("21:"):
+        value = "1:" + value[3:]
+        corrected = True
 
-    if not 1 <= frame <= 8:
-        return None
-
-    if not 1 <= horse <= 18:
-        return None
-
-    return frame, horse, match.end()
+    return value, corrected
 
 
-def extract_time(line):
-    matches = list(
-        re.finditer(
-            r"(?<!\d)(\d{1,2}):(\d{2})\.(\d)",
-            line
-        )
+# =========================
+# 馬名の抽出
+# =========================
+
+def extract_horse_name(line):
+    # 馬番・枠番部分を取り除く
+    patterns = [
+        r"^\s*\d{1,2}\s*[|｜Il!\]\[]\s*\d{1,2}\s*",
+        r"^\s*\d\d?\d?\s+"
+    ]
+
+    cleaned = line
+
+    for pattern in patterns:
+        cleaned = re.sub(pattern, "", cleaned, count=1)
+        if cleaned != line:
+            break
+
+    # 性別・年齢の記載位置を探す
+    match = re.search(
+        r"(牡|牝|騙|セ)\s*\d",
+        cleaned
     )
 
-    if not matches:
-        return None, ["タイムを読み取れません"]
+    if match:
+        name = cleaned[:match.start()]
+    else:
+        name = cleaned[:30]
 
-    match = matches[-1]
+    name = re.sub(r"[|｜\[\]{}]", "", name)
+    name = name.strip(" 　\t")
 
-    minutes = int(match.group(1))
-    seconds = int(match.group(2))
-    tenth = match.group(3)
-
-    raw_time = match.group(0)
-    warnings = []
-
-    # OCRが「1:56.3」を「21:56.3」と誤認した場合
-    if (
-        match.group(1) == "21"
-        and seconds < 60
-    ):
-        corrected_time = "1:" + match.group(2) + "." + tenth
-        warnings.append("OCRタイム補正済み")
-        return corrected_time, warnings
-
-    # 不自然なタイムは自動補正しない
-    if minutes >= 10 or seconds >= 60:
-        warnings.append("タイムの数値が不自然")
-        return raw_time, warnings
-
-    return raw_time, warnings
+    return name if name else None
 
 
-def extract_odds_and_popularity(after_time):
-    odds = None
-    popularity = None
+# =========================
+# 馬の行を抽出
+# =========================
 
-    odds_matches = list(
-        re.finditer(
-            r"(?<!\d)(\d{1,3})\s*\.\s*(\d)(?!\d)",
-            after_time
-        )
-    )
+def extract_horses(text, page_number, region):
+    horses = []
+    lines = text.splitlines()
 
-    if odds_matches:
-        for match in odds_matches:
-            remaining = after_time[match.end():]
+    race_number = (page_number - 1) * 2
+    if region == "left":
+        race_number += 1
+    else:
+        race_number += 2
 
-            popularity_match = re.search(
-                r"[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]",
-                remaining
-            )
+    for line_number, line in enumerate(lines, start=1):
+        frame, horse_number = extract_numbers(line)
 
-            if popularity_match:
-                odds = float(
-                    match.group(1) + "." + match.group(2)
-                )
-                popularity = (
-                    POPULARITY_MARKS.index(
-                        popularity_match.group(0)
-                    ) + 1
-                )
-                return odds, popularity
+        if horse_number is None:
+            continue
 
-        match = odds_matches[-1]
-        odds = float(
-            match.group(1) + "." + match.group(2)
-        )
+        time, corrected = extract_time(line)
+        name = extract_horse_name(line)
 
-    return odds, popularity
+        warnings = []
+
+        if not name:
+            warnings.append("馬名を抽出できない")
+
+        if not time:
+            warnings.append("タイムを抽出できない")
+
+        if corrected:
+            warnings.append("OCRタイム補正済み")
+
+        horses.append({
+            "page": page_number,
+            "region": region,
+            "race_number": race_number,
+            "line_number": line_number,
+            "frame_number": frame,
+            "horse_number": horse_number,
+            "horse_name": name,
+            "time": time,
+            "odds": None,
+            "popularity": None,
+            "finish_order": None,
+            "verification": "要確認",
+            "warnings": warnings,
+            "raw_line": line.strip()
+        })
+
+    return horses
 
 
-def extract_horse(line, page, region, line_number):
-    original = line.strip()
-    normalized = normalize_line(original)
+# =========================
+# レースごとの検査
+# =========================
 
-    number_data = extract_numbers(normalized)
+def build_race_reports(horses):
+    reports = []
 
-    if not number_data:
-        return None
+    for race_number in range(1, 13):
+        race_horses = [
+            h for h in horses
+            if h["race_number"] == race_number
+        ]
 
-    frame_number, horse_number, name_start = number_data
+        numbers = [
+            h["horse_number"]
+            for h in race_horses
+            if h["horse_number"] is not None
+        ]
 
-    time_match = re.search(
-        r"\d{1,2}:\d{2}\.\d",
-        normalized
-    )
+        duplicates = sorted({
+            n for n in numbers
+            if numbers.count(n) > 1
+        })
 
-    if not time_match:
-        return None
+        unique_numbers = sorted(set(numbers))
 
-    name_area = normalized[name_start:time_match.start()]
+        missing = []
 
-    name_match = re.search(
-        r"([ァ-ヶー]{2,}|[一-龠ぁ-んァ-ヶー]{2,})",
-        name_area
-    )
+        if unique_numbers:
+            missing = [
+                n for n in range(1, max(unique_numbers) + 1)
+                if n not in unique_numbers
+            ]
 
-    if not name_match:
-        return None
+        warnings = []
 
-    horse_name = name_match.group(1)
+        if duplicates:
+            warnings.append("馬番の重複あり")
 
-    extracted_time, warnings = extract_time(normalized)
+        if missing:
+            warnings.append("馬番の欠番候補あり")
 
-    after_time = normalized[time_match.end():]
+        if not race_horses:
+            warnings.append("馬の行を抽出できていない")
 
-    odds, popularity = extract_odds_and_popularity(
-        after_time
-    )
+        reports.append({
+            "race_number": race_number,
+            "page": (race_number + 1) // 2,
+            "region": "left" if race_number % 2 == 1 else "right",
+            "extracted_horse_count": len(race_horses),
+            "unique_horse_count": len(unique_numbers),
+            "horse_numbers": unique_numbers,
+            "duplicate_numbers": duplicates,
+            "possible_missing_numbers": missing,
+            "warnings": warnings
+        })
 
-    if odds is None:
-        warnings.append("オッズ未取得")
+    return reports
 
-    if popularity is None:
-        warnings.append("人気未取得")
 
-    if len(horse_name) < 3:
-        warnings.append("馬名を要確認")
-
-    return {
-        "page": page,
-        "region": region,
-        "line_number": line_number,
-        "frame_number": frame_number,
-        "horse_number": horse_number,
-        "horse_name": horse_name,
-        "time": extracted_time,
-        "odds": odds,
-        "popularity": popularity,
-        "finish_order": None,
-        "verification": (
-            "要確認" if warnings else "候補抽出済み"
-        ),
-        "warnings": warnings,
-        "raw_line": original
-    }
-
+# =========================
+# メイン処理
+# =========================
 
 def create_jra_data():
-    pdf_path = find_pdf()
+    DATA_DIR.mkdir(exist_ok=True)
+    TEXT_DIR.mkdir(exist_ok=True)
 
-    print("PDF:", pdf_path.name)
+    pdf_files = find_pdf_files()
 
-    images = convert_from_path(
-        str(pdf_path),
-        dpi=DPI
-    )
+    if not pdf_files:
+        raise FileNotFoundError(
+            "jra_dataフォルダにPDFが見つかりません。"
+        )
 
     all_horses = []
-    text_parts = []
-    page_count = len(images)
+    total_corrected = 0
+    pdf_results = []
 
-    for page_number, image in enumerate(images, start=1):
-        print(f"処理中: {page_number}/{page_count}")
+    for pdf_path in pdf_files:
+        print(f"処理中: {pdf_path.name}")
 
-        left, right = split_page(image)
+        pages = convert_from_path(
+            str(pdf_path),
+            dpi=DPI
+        )
 
-        for region_name, region_image in [
-            ("left", left),
-            ("right", right)
-        ]:
-            normal_text = run_ocr(region_image)
+        for page_index, page in enumerate(pages):
+            page_number = page_index + 1
 
-            enhanced_text = run_ocr(
-                preprocess_image(region_image)
-            )
+            regions = get_page_regions(page)
 
-            text_parts.append(
-                f"\n===== PAGE {page_number} "
-                f"{region_name.upper()} NORMAL =====\n"
-                f"{normal_text}"
-            )
+            for region_name, image in regions.items():
+                text = ocr_image(image)
 
-            text_parts.append(
-                f"\n===== PAGE {page_number} "
-                f"{region_name.upper()} ENHANCED =====\n"
-                f"{enhanced_text}"
-            )
-
-            if page_number > RESULT_PAGE_LIMIT:
-                continue
-
-            for line_number, line in enumerate(
-                normal_text.splitlines(),
-                start=1
-            ):
-                horse = extract_horse(
-                    line,
-                    page_number,
-                    region_name,
-                    line_number
+                text_path = (
+                    TEXT_DIR /
+                    f"{pdf_path.stem}_page{page_number}_{region_name}.txt"
                 )
 
-                if horse:
-                    all_horses.append(horse)
+                text_path.write_text(
+                    text,
+                    encoding="utf-8"
+                )
 
-    TEXT_FILE.write_text(
-        "\n".join(text_parts),
-        encoding="utf-8"
-    )
+                if page_number > RESULT_PAGE_LIMIT:
+                    continue
 
+                horses = extract_horses(
+                    text,
+                    page_number,
+                    region_name
+                )
+
+                all_horses.extend(horses)
+
+        pdf_results.append({
+            "file": pdf_path.name,
+            "page_count": len(pages)
+        })
+
+    # タイム補正数
+    for horse in all_horses:
+        if "OCRタイム補正済み" in horse["warnings"]:
+            total_corrected += 1
+
+    # 馬番の重複検査
+    race_reports = build_race_reports(all_horses)
+
+    # 全体の警告数
     warning_count = sum(
-        1 for horse in all_horses
-        if horse["warnings"]
+        len(horse["warnings"])
+        for horse in all_horses
     )
 
-    corrected_count = sum(
-        1 for horse in all_horses
-        if "OCRタイム補正済み" in horse["warnings"]
+    warning_count += sum(
+        len(race["warnings"])
+        for race in race_reports
     )
 
-    data = {
+    result = {
         "updated_at": datetime.now(
             timezone.utc
         ).isoformat(),
-        "source": "JRA PDF OCR",
-        "source_file": pdf_path.name,
-        "status": "horse_candidates_extracted",
-        "page_count": page_count,
-        "result_page_limit": RESULT_PAGE_LIMIT,
+
+        "source": "JRA official result PDF OCR",
+
+        "status": "ocr_completed",
+
+        "pdf_files": pdf_results,
+
         "horse_count": len(all_horses),
+
         "warning_count": warning_count,
-        "corrected_time_count": corrected_count,
-        "races": [],
-        "horses": all_horses,
-        "message": (
-            "1～6ページから馬データ候補を抽出。"
-            "21:で始まるタイムは1:に補正。"
-            "7ページ以降は馬データ化の対象外。"
-            "着順は未確定。"
-        )
+
+        "corrected_time_count": total_corrected,
+
+        "race_count": len(race_reports),
+
+        "races": race_reports,
+
+        "horses": all_horses
     }
 
     OUTPUT_FILE.write_text(
         json.dumps(
-            data,
+            result,
             ensure_ascii=False,
             indent=2
         ),
         encoding="utf-8"
     )
 
-    print("----------------------")
-    print("OCR完了")
-    print("総ページ数:", page_count)
-    print("結果ページ:", min(page_count, RESULT_PAGE_LIMIT))
-    print("馬候補数:", len(all_horses))
-    print("要確認件数:", warning_count)
-    print("タイム補正件数:", corrected_count)
-    print("保存先:", OUTPUT_FILE)
-    print("----------------------")
+    print("JRA OCR処理完了")
+    print(f"抽出馬数: {len(all_horses)}")
+    print(f"警告数: {warning_count}")
+    print(f"タイム補正数: {total_corrected}")
+
+    for race in race_reports:
+        print(
+            f"{race['race_number']}R: "
+            f"{race['extracted_horse_count']}頭抽出 "
+            f"馬番={race['horse_numbers']} "
+            f"警告={race['warnings']}"
+        )
 
 
 if __name__ == "__main__":
